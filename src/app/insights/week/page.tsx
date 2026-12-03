@@ -18,7 +18,7 @@ export default function Week() {
   const disc = app.unlocked("discoveries") ? app.discoveries()[0] : undefined;
   const startSleep = app.profile?.facts.find((f) => f.startsWith("Сон"))?.split(": ")[1];
   return (
-    <Screen tab="insights" gap={10}>
+    <Screen tab="insights" loading={!app.ready} gap={10}>
       <h1 className="title">Инструкция</h1>
       <InsightsTabs active="week" />
       <p className="kicker">

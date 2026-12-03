@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Button, Chip, ProgressTop, Range, Screen } from "@/components/ui";
+import { Button, Chip, ProgressTop, Range, Screen , SphereIcon } from "@/components/ui";
 import { useDemoDraft, useOnboarding } from "@/lib/onboarding";
 import { demoDraft } from "@/lib/demo";
 import { SPHERES, type SphereId } from "@/lib/spheres";
@@ -34,7 +34,7 @@ export default function WheelStep() {
             <div key={s.id} className={`py-[7px] ${i < SPHERES.length - 1 ? "border-b border-line" : ""}`}>
               <div className="slider-row relative min-h-11">
               <div className="flex items-center justify-between">
-                <b className="text-[14px] text-head">{label}</b>
+                <span className="flex items-center gap-2"><SphereIcon id={s.id} size={24} /><b className="text-[14px] text-head">{label}</b></span>
                 <span className="flex items-center gap-1.5">
                   {fromStory && <Chip className="t1" style={{ padding: "3px 8px", fontSize: 10 }}>из рассказа</Chip>}
                   {resolved(s.id) === "story" && story != null && <Chip style={{ padding: "3px 8px", fontSize: 10 }}>ты: {draft.answers[`wheel-${s.id}-was`]} → {v}</Chip>}

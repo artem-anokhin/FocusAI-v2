@@ -18,7 +18,7 @@ export default function Me() {
   const wheel = app.startMap?.wheel;
 
   return (
-    <Screen tab="me" gap={10}>
+    <Screen tab="me" loading={!app.ready} gap={10}>
       <div className="flex items-center justify-between">
         <h1 className="title">Я</h1>
         <Link href="/me/settings/" className="ib" aria-label="Настройки">

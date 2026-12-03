@@ -39,7 +39,6 @@ export default function InsightItem() {
     );
   const s = splitByFactor(d, app.checkins);
   const [hiLabel, loLabel] = FACTOR_SHORT[d.factor] ?? ["да", "нет"];
-  const max = Math.max(s.hi.mean, s.lo.mean, 1);
 
   return (
     <Screen>
@@ -50,15 +49,25 @@ export default function InsightItem() {
       </h1>
       <Card>
         <p className="kicker mb-3">{s.outcomeLabel[0]!.toUpperCase() + s.outcomeLabel.slice(1)} по Минуткам, среднее из 5</p>
-        <div className="flex h-[120px] items-end gap-5 px-5" role="img" aria-label={`${hiLabel}: ${fmt(s.hi.mean)}, ${loLabel}: ${fmt(s.lo.mean)}`}>
-          {[s.hi, s.lo].map((b, i) => (
-            <div key={i} className="flex-1 text-center">
-              <b className="text-[20px] text-head">{fmt(b.mean)}</b>
-              <div className="mt-1.5 rounded-xl" style={{ height: (b.mean / max) * 78, background: i === 0 ? "#5B8DEF" : "var(--track)" }} />
-            </div>
-          ))}
+        <div className="flex gap-1.5" role="img" aria-label={`${hiLabel}: ${fmt(s.hi.mean)} из 5, ${loLabel}: ${fmt(s.lo.mean)} из 5`}>
+          <div className="flex h-[120px] flex-col justify-between pb-0 text-right text-[10px] font-semibold text-muted" aria-hidden>
+            <span>5</span>
+            <span>2,5</span>
+            <span>0</span>
+          </div>
+          <div className="relative flex h-[120px] flex-1 items-end gap-5 px-4" aria-hidden>
+            {[0, 50, 100].map((y) => (
+              <span key={y} className="absolute right-0 left-0 border-t border-dashed" style={{ bottom: `${y}%`, borderColor: "var(--line)" }} />
+            ))}
+            {[s.hi, s.lo].map((b, i) => (
+              <div key={i} className="relative flex h-full flex-1 flex-col items-center justify-end">
+                <b className="mb-1 text-[18px] text-head">{fmt(b.mean)}</b>
+                <div className="bar w-full rounded-t-xl" style={{ height: `${Math.max(4, (b.mean / 5) * 100 - 18)}%`, background: i === 0 ? "#5B8DEF" : "color-mix(in srgb, var(--muted-2) 35%, transparent)", animationDelay: `${i * 80}ms` }} />
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="flex gap-5 px-5 pt-2">
+        <div className="flex gap-5 pt-2 pr-4 pl-[38px]">
           <span className="kicker flex-1 text-center">
             {hiLabel} · {s.hi.n} дн.
           </span>

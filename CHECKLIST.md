@@ -30,7 +30,7 @@
 | 22 | My instruction: list, statuses, sphere filter | ☑ | «Скоро … нужно ещё N дней» card; robust crawl |
 | 23 | Discovery screen: chart, «связано · N», AI with ID, source, experiment | ☑ | unit (ai), cmp 16 |
 | 24 | Week: type, 4 numbers, best day, start→now; stories + share card | ☑ | stories (5 cards, swipe/keys), share picture without personal data; screenshot |
-| 25 | Chapter summary on day 30 | ☐ | |
+| 25 | Chapter summary on day 30 | ☑ | unit (chapterSummary), /insights/chapter/ |
 | 26 | Stats: 14/30 days charts, calendar → Minutka | ☑ | BarChart 14/30, axes, today; screenshot |
 | 27 | Library: search, topics, cards with source; record format; TODO up to 24 | ☑ | 19 records in 10 topics + format fields; TODO: 5 records to 24 only with checked sources |
 | 28 | Growth: 5 stages, what's open, no loss | ☑ | unit (unlocks), cmp 24 |
@@ -57,19 +57,19 @@
 | 01 Welcome | ☑ | |
 | 02 Intro | ☑ | |
 | 03 Parsed | ☑ | |
-| 04 Wheel | ◐ | sphere icons are empty squares |
+| 04 Wheel | ☑ | sphere icons |
 | 05 Survey | ☑ | |
 | 06 Map | ☑ | |
 | 07 Needs | ☑ | |
 | 08 Plan | ☑ | |
-| 09 Question | ◐ | icons empty |
+| 09 Question | ☑ | icons |
 | 10 Quick plan | ☑ | |
-| 11 Today | ◐ | tip, habits; dark ☑ |
+| 11 Today | ☑ | dark ☑ |
 | 12 Say | ☑ | |
 | 13 Minutka | ☑ | |
-| 14 Minutka 2 | ◐ | icons empty |
+| 14 Minutka 2 | ☑ | icons |
 | 15 Insights | ☑ | dark ☑ |
-| 16 Insight | ◐ | chart axes |
+| 16 Insight | ☑ | axes, grid, bars grow |
 | 17 Experiment | ☑ | |
 | 18 Week | ☑ | |
 | 19 Stats | ☑ | |

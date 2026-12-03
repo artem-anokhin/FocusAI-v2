@@ -16,7 +16,7 @@ export default function Growth() {
   const C = 2 * Math.PI * 32;
   const pct = Math.min(1, app.days / 30);
   return (
-    <Screen tab="growth">
+    <Screen tab="growth" loading={!app.ready}>
       <p className="kicker">Рост</p>
       <div className="flex items-center justify-between">
         <h1 className="title">Твой росток</h1>

@@ -43,7 +43,8 @@ export function Radar({ axes, max = 10, size = 340, low = 4, compare, mini, titl
           strokeWidth={2}
         />
       )}
-      <polygon points={poly(val)} fill="color-mix(in srgb, var(--accent) 28%, transparent)" stroke="var(--accent)" strokeWidth={2.5} strokeLinejoin="round" />
+      <polygon className="radar-fill" points={poly(val)} fill="color-mix(in srgb, var(--accent) 28%, transparent)" />
+      <polygon className="radar-line" pathLength={1} points={poly(val)} fill="none" stroke="var(--accent)" strokeWidth={2.5} strokeLinejoin="round" />
       {axes.map((a, i) => {
         const [x, y] = pt(i, n, R + 12);
         const anchor = Math.abs(x - CX) < 2 ? "middle" : x > CX ? "start" : "end";

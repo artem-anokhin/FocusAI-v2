@@ -23,3 +23,4 @@
 - «Учиться вместе» and «Побей мой результат» are plain links with parameters (task, minutes, sound / test and score) — no accounts, no names.
 - The tree counter reads NEXT_PUBLIC_TREES_URL; empty shows «партнёров ищем».
 - Theme choice made in the app wins over a late echo of an older saved value (fixes a flaky reload).
+- Theme decor is drawn behind content (.screen::before, isolation) at low opacity in dark mode; nothing sits under body text.

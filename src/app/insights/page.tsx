@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Card, Chip, InsightsTabs, Screen } from "@/components/ui";
+import { Card, Chip, InsightsTabs, Screen, EmptyState } from "@/components/ui";
 import { Locked } from "@/components/Locked";
 import { useAppData } from "@/lib/hooks";
 import { db, useLive } from "@/lib/db";
@@ -20,7 +20,7 @@ export default function Insights() {
   const tints: Tint[] = [3, 2, 5, 1, 4];
 
   return (
-    <Screen tab="insights">
+    <Screen tab="insights" loading={!app.ready}>
       <p className="kicker">Открытия</p>
       <h1 className="title">Моя инструкция</h1>
       <InsightsTabs active="discoveries" />
@@ -53,7 +53,7 @@ export default function Insights() {
                 <p>Проверено за 7 дней</p>
               </Card>
             ) : (
-              <Card key={d.id} href={`/insights/item/?id=${d.id}`} tint={tints[i % tints.length]}>
+              <Card key={d.id} href={`/insights/item/?id=${d.id}`} tint={tints[i % tints.length]} className={i === 0 ? "glow" : ""}>
                 <div className="flex justify-between">
                   <p className="eyebrow">Новое</p>
                   <span className="kicker">{d.days} дн.</span>
@@ -64,10 +64,9 @@ export default function Insights() {
             ),
           )}
           {list.length === 0 && (
-            <Card>
-              <h3>Пока связей не видно</h3>
-              <p>Это нормально: иногда дни просто разные. Продолжай отмечать — проверю снова.</p>
-            </Card>
+            <EmptyState title="Здесь появятся твои открытия">
+              <p>Пока связей не видно — это нормально: иногда дни просто разные. Продолжай отмечать, проверю снова.</p>
+            </EmptyState>
           )}
           {pending.map((f) => (
             <div key={f.id} className="card" style={{ border: "2px dashed var(--accent)", background: "color-mix(in srgb, var(--card-bg) 40%, transparent)" }}>

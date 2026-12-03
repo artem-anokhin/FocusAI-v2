@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Search, Trash2 } from "lucide-react";
-import { Button, Card, Screen, TopBar } from "@/components/ui";
+import { Button, Card, EmptyState, Screen, TopBar } from "@/components/ui";
 import { db, useLive, write } from "@/lib/db";
 
 export default function Notes() {
@@ -22,10 +22,9 @@ export default function Notes() {
       )}
       {!!all?.length && notes?.length === 0 && <p className="note">Ничего не нашлось по «{q}».</p>}
       {all?.length === 0 && (
-        <Card>
-          <h3>Пока пусто</h3>
-          <p>Напиши в «Скажи», что на уме — заметка появится здесь.</p>
-        </Card>
+        <EmptyState kind="notes" title="Здесь будут твои мысли">
+          <p>Напиши в «Скажи», что на уме, — заметка появится здесь. Хранится только на телефоне.</p>
+        </EmptyState>
       )}
       {notes?.map((n) => (
         <Card key={n.id} className="flex items-start gap-2">

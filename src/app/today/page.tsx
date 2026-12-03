@@ -30,7 +30,7 @@ export default function Today() {
   };
 
   return (
-    <Screen tab="today">
+    <Screen tab="today" loading={!app.ready}>
       <div className="flex items-center justify-between gap-2">
         <div>
           <p className="kicker">{longDate(today)}</p>
@@ -102,7 +102,7 @@ export default function Today() {
       </Link>
 
       {disc ? (
-        <Card href={`/insights/item/?id=${disc.id}`} tint={5}>
+        <Card href={`/insights/item/?id=${disc.id}`} tint={5} className="glow">
           <p className="eyebrow">Новое открытие</p>
           <h3 className="mt-1.5">{disc.text}</h3>
           <p>по {disc.days} дням · смотреть →</p>

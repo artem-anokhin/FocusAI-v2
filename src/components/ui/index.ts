@@ -13,3 +13,5 @@ export * from "./Range";
 export { DrawCheck } from "./DrawCheck";
 export * from "./BarChart";
 export * from "./CountUp";
+export * from "./SphereIcon";
+export * from "./EmptyState";

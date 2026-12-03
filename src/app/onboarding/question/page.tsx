@@ -1,5 +1,5 @@
 "use client";
-import { Button, Screen, TopBar } from "@/components/ui";
+import { Button, Screen, TopBar, SphereIcon } from "@/components/ui";
 import { useOnboarding } from "@/lib/onboarding";
 import { QUICK_TOPICS } from "@/lib/plans";
 
@@ -25,7 +25,7 @@ export default function Question() {
               className="card flex cursor-pointer items-center gap-3.5 text-left"
               style={{ fontFamily: "inherit", ...(on ? { background: "var(--chip-on-bg)", color: "var(--chip-on-ink)" } : {}) }}
             >
-              <span className="h-11 w-11 flex-none rounded-[14px]" style={{ background: on ? "rgba(255,255,255,.25)" : t.tint }} aria-hidden />
+              <SphereIcon id={t.id} size={44} on={on} />
               <span>
                 <b className="text-[16px]">{t.title}</b>
                 <br />

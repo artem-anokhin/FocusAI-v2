@@ -27,7 +27,7 @@ export default function Stats() {
   const hist = lastDays(14, addDays(new Date(), -14 * page));
 
   return (
-    <Screen tab="insights" gap={10}>
+    <Screen tab="insights" loading={!app.ready} gap={10}>
       <h1 className="title">Инструкция</h1>
       <InsightsTabs active="stats" />
       {app.ready && !app.unlocked("stats") ? (

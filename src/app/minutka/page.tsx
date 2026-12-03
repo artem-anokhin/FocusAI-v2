@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button, Card, Chip, ProgressTop, Screen, Segmented } from "@/components/ui";
+import { Button, Card, Chip, ProgressTop, Screen, Segmented, SphereIcon } from "@/components/ui";
 import { db, hasConsent, saveCheckin } from "@/lib/db";
 import { dayKey } from "@/lib/dates";
 import { BEDTIMES, DEFAULT_TAGS, STATES, type Checkin, type Delta } from "@/lib/types";
@@ -126,7 +126,7 @@ export default function Minutka() {
                 onClick={() => setOpen(open === s.id ? null : s.id)}
               >
                 <span className="flex items-center gap-2.5">
-                  <span className="h-[30px] w-[30px] rounded-[10px]" style={{ background: s.tint }} aria-hidden />
+                  <SphereIcon id={s.id} />
                   <b className="text-head">{s.label}</b>
                 </span>
                 {s.id !== "state" && <span className="kicker">{summary(s.id, c)}</span>}
