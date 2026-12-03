@@ -1,0 +1,106 @@
+/** FocusAI AI proxy: no dependencies, only fetch. The Gemini key stays on this server. */
+
+const API = "https://generativelanguage.googleapis.com/v1beta/models";
+const MAX_BODY = 200_000;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const RULES = `Ты помощник приложения FocusAI для студентов. Пиши на «ты», коротко, тепло, без оценок и вины.
+Никогда не ставь диагнозов и не заполняй опросники. Говори «связано», а не «вызывает».
+Опирайся только на базу знаний ниже. Каждый совет должен ссылаться на id записи базы знаний (поле cardId).
+Отвечай строго JSON без пояснений.`;
+
+const kbText = (kb) => (Array.isArray(kb) ? kb : []).map((c) => `[${c.id}] ${c.title}: ${c.summary}`).join("\n");
+
+export const TASKS = {
+  "parse-story": {
+    prompt: (b) => `${RULES}
+Задача: разобрать рассказ о себе. Бери только факты и цели, сказанные явно. Не додумывай.
+Верни JSON: {"status": string|null, "items": [{"label": "Кто ты"|"Режим"|"Сон · факт"|"Причина"|"Цель", "value": string}], "goals": string[],
+"storyWheel": {"sleep"?:1-10,"food"?:1-10,"caffeine"?:1-10,"state"?:1-10,"activity"?:1-10,"study"?:1-10,"rest"?:1-10} (только сферы, о которых есть явные факты),
+"questions": [{"field": string, "question": string, "options": string[3]}] (не больше двух, только если чего-то важного не хватает), "cardId": string}.
+База знаний:
+${kbText(b.kb)}
+Рассказ: """${String(b.text ?? "").slice(0, 4000)}"""`,
+  },
+  "day-draft": {
+    prompt: (b) => `${RULES}
+Задача: вечерний черновик дня по заметкам. Только то, что сказано явно.
+Верни JSON: {"patch": {"sleepHours"?: number, "bedtime"?: 0|1|2|3 (0 до 23, 1 23–00, 2 00–02, 3 после 2), "coffee"?: number, "energy"?: -1|0|1, "tension"?: -1|0|1, "moved"?: boolean},
+"chips": string[] (2–5 коротких пунктов, например «Сон ~5 ч»), "cardId": string}.
+База знаний:
+${kbText(b.kb)}
+Заметки: """${(Array.isArray(b.texts) ? b.texts : []).join("\n").slice(0, 4000)}"""`,
+  },
+  explain: {
+    prompt: (b) => `${RULES}
+Задача: объяснить открытие из личных данных (посчитано кодом, Спирмен). Это связь, а не причина. 2–3 предложения и один шаг, который можно попробовать.
+Верни JSON: {"text": string, "cardId": string}.
+База знаний:
+${kbText(b.kb)}
+Открытие: ${String(b.discovery?.text ?? "")} (по ${Number(b.discovery?.days) || 0} дням).`,
+  },
+};
+
+/** Classify a 429: daily quota → next model; per-minute → pause and retry once. */
+export function classify429(body) {
+  const s = typeof body === "string" ? body : JSON.stringify(body ?? {});
+  if (/PerDay|per day|daily/i.test(s)) return { daily: true, delayMs: 0 };
+  const m = s.match(/"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/);
+  return { daily: false, delayMs: Math.min(30_000, m ? Number(m[1]) * 1000 : 15_000) };
+}
+
+/**
+ * Model chain from env: each model is tried in order. 429 per-minute → wait and retry once; 429 daily → next model.
+ * Returns null when every model is exhausted (the client then uses templates, "no-AI mode").
+ */
+export async function generate(prompt, { key, models, fetchImpl = fetch, wait = sleep }) {
+  for (const model of models) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const res = await fetchImpl(`${API}/${model}:generateContent`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.3 } }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+        try {
+          return { model, json: JSON.parse(text) };
+        } catch {
+          break; // malformed answer → next model
+        }
+      }
+      if (res.status === 429) {
+        const c = classify429(await res.text());
+        if (c.daily || attempt === 1) break;
+        await wait(c.delayMs);
+        continue;
+      }
+      break; // other errors → next model
+    }
+  }
+  return null;
+}
+
+export function createHandler(env, fetchImpl = fetch, wait = sleep) {
+  const models = String(env.GEMINI_MODELS || "gemini-2.5-flash").split(",").map((s) => s.trim()).filter(Boolean);
+  const origin = env.ALLOWED_ORIGIN || "*";
+  const headers = { "content-type": "application/json", "access-control-allow-origin": origin, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type", vary: "origin" };
+  return async function handle(method, path, rawBody) {
+    if (method === "OPTIONS") return { status: 204, headers, body: "" };
+    if (method === "GET" && path === "/health") return { status: 200, headers, body: JSON.stringify({ ok: true, ai: !!env.GEMINI_API_KEY, models }) };
+    const task = TASKS[path.replace(/^\//, "")];
+    if (method !== "POST" || !task) return { status: 404, headers, body: JSON.stringify({ error: "not found" }) };
+    if (rawBody.length > MAX_BODY) return { status: 413, headers, body: JSON.stringify({ error: "too large" }) };
+    if (!env.GEMINI_API_KEY) return { status: 503, headers, body: JSON.stringify({ fallback: true, reason: "no key" }) };
+    let body;
+    try {
+      body = JSON.parse(rawBody || "{}");
+    } catch {
+      return { status: 400, headers, body: JSON.stringify({ error: "bad json" }) };
+    }
+    const out = await generate(task.prompt(body), { key: env.GEMINI_API_KEY, models, fetchImpl, wait });
+    if (!out) return { status: 503, headers, body: JSON.stringify({ fallback: true, reason: "quota" }) };
+    return { status: 200, headers, body: JSON.stringify({ model: out.model, ...out.json }) };
+  };
+}

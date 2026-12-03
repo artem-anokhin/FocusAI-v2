@@ -1,0 +1,30 @@
+# FocusAI AI proxy
+
+Small Node server (no dependencies, only `fetch`) between the app and Gemini. The `GEMINI_API_KEY` lives only here.
+
+## Endpoints
+- `POST /parse-story` `{ text, kb }` → facts and goals from the story (JSON), ≤ 2 clarifying questions.
+- `POST /day-draft` `{ texts, kb }` → evening draft of the day.
+- `POST /explain` `{ discovery, kb }` → explanation of a discovery.
+- `GET /health`.
+
+Every answer must contain `cardId` from the knowledge base sent in `kb`; the app checks that the card exists and otherwise uses templates.
+The app removes the name and runs the crisis rules before any request.
+
+Model chain: `GEMINI_MODELS` (comma-separated). On `429`: per-minute limit → pause and one retry; daily limit → next model.
+When every model is exhausted the proxy answers `503 {"fallback": true}` and the app switches to no-AI mode (templates).
+Limits, batching and cache — later, before the 50-person pilot.
+
+## Run locally
+```bash
+cd ai-proxy
+cp .env.example .env      # put GEMINI_API_KEY there; .env is git-ignored
+node server.mjs           # http://localhost:8787
+```
+In the app: `NEXT_PUBLIC_AI_PROXY_URL=http://localhost:8787 npm run dev` (empty → no-AI mode).
+
+## Deploy (not done yet)
+Any Node 20+ host works (Render, Railway, Fly.io, a VPS):
+1. Deploy this folder; start command `node server.mjs`.
+2. Set env: `GEMINI_API_KEY`, `GEMINI_MODELS`, `ALLOWED_ORIGIN` (the app's URL), `PORT` if the host requires it.
+3. Build the app with `NEXT_PUBLIC_AI_PROXY_URL=https://<proxy-host>`.

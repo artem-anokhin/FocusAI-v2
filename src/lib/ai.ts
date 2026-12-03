@@ -1,17 +1,93 @@
 import { parseStoryLocal, type ParsedStory } from "./parseStory";
 import { dayDraftLocal, type DayDraft } from "./dayDraft";
-
-export async function parseStory(text: string): Promise<ParsedStory> {
-  return parseStoryLocal(text);
-}
-
-export async function dayDraft(texts: string[]): Promise<DayDraft> {
-  return dayDraftLocal(texts);
-}
-
+import { hasCrisisWording } from "./crisis";
+import { CARDS, cardExists, type KnowledgeCard } from "./library";
 import type { Discovery } from "./discoveries";
-import type { KnowledgeCard } from "./library";
+import type { Checkin } from "./types";
+import { SPHERES } from "./spheres";
 
-export async function explainDiscovery(d: Discovery, card: KnowledgeCard): Promise<{ text: string; ai: boolean }> {
-  return { text: `В твои дни так и было: ${d.text.toLowerCase()} (${d.days} дн.). Это связь, а не доказанная причина. ${card.summary}`, ai: false };
+/** Empty → no-AI mode (templates and rules only). */
+export const PROXY_URL = (process.env.NEXT_PUBLIC_AI_PROXY_URL ?? "").replace(/\/$/, "");
+export const aiEnabled = () => !!PROXY_URL;
+
+const KB = CARDS.map((c) => ({ id: c.id, title: c.title, summary: c.summary }));
+
+async function post<T>(path: string, body: unknown, fetchImpl: typeof fetch = fetch): Promise<T | null> {
+  if (!PROXY_URL) return null;
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 25_000);
+  try {
+    const res = await fetchImpl(`${PROXY_URL}/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...(body as object), kb: KB }), signal: ctl.signal });
+    if (!res.ok) return null;
+    const json = (await res.json()) as T & { cardId?: string };
+    // The answer must reference an existing knowledge-base entry.
+    if (!json.cardId || !cardExists(json.cardId)) return null;
+    return json;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+/** Remove the person's name before anything leaves the device. */
+export function anonymize(text: string, name?: string) {
+  let t = text.replace(/([Мм]еня зовут)\s+[А-ЯЁA-Z][а-яёa-z]+/g, "$1 [имя]");
+  if (name) t = t.replace(new RegExp(`(?<!\\p{L})${name}(?!\\p{L})`, "gu"), "[имя]");
+  return t;
+}
+
+const clamp = (n: unknown) => (typeof n === "number" && Number.isFinite(n) ? Math.max(1, Math.min(10, Math.round(n))) : undefined);
+const str = (s: unknown, max = 120) => (typeof s === "string" ? s.trim().slice(0, max) : "");
+
+type StoryAnswer = { status?: string | null; items?: { label: string; value: string }[]; goals?: string[]; storyWheel?: Record<string, number>; questions?: { field: string; question: string; options: string[] }[]; cardId: string };
+
+export async function parseStory(text: string, fetchImpl?: typeof fetch): Promise<ParsedStory> {
+  const local = parseStoryLocal(text);
+  if (hasCrisisWording(text)) return local; // crisis rules run before any request
+  const r = await post<StoryAnswer>("parse-story", { text: anonymize(text, local.name) }, fetchImpl);
+  if (!r) return local;
+  const storyWheel: ParsedStory["storyWheel"] = {};
+  for (const s of SPHERES) {
+    const v = clamp(r.storyWheel?.[s.id]);
+    if (v) storyWheel[s.id] = v;
+  }
+  const items = (r.items ?? []).map((i) => ({ label: str(i.label, 30), value: str(i.value).replace(/\[имя\]/g, local.name ?? "") })).filter((i) => i.label && i.value);
+  if (local.name && items[0]?.label === "Кто ты" && !items[0].value.includes(local.name)) items[0].value = `${local.name} · ${items[0].value}`;
+  return {
+    name: local.name,
+    status: str(r.status) || local.status,
+    items: items.length ? items : local.items,
+    goals: (r.goals ?? []).map((g) => str(g)).filter(Boolean),
+    storyWheel,
+    questions: (r.questions ?? []).slice(0, 2).map((q) => ({ field: str(q.field, 30), question: str(q.question, 160), options: (q.options ?? []).slice(0, 3).map((o) => str(o, 40)) })),
+    ai: true,
+  };
+}
+
+type DraftAnswer = { patch?: Partial<Checkin>; chips?: string[]; cardId: string };
+
+export async function dayDraft(texts: string[], fetchImpl?: typeof fetch): Promise<DayDraft> {
+  const local = dayDraftLocal(texts);
+  if (texts.some(hasCrisisWording)) return { patch: {}, chips: [], ai: false };
+  const r = await post<DraftAnswer>("day-draft", { texts: texts.map((t) => anonymize(t)) }, fetchImpl);
+  if (!r?.chips?.length) return local;
+  const p = r.patch ?? {};
+  const d = (v: unknown) => (v === -1 || v === 0 || v === 1 ? v : undefined);
+  const patch: Partial<Checkin> = {
+    sleepHours: typeof p.sleepHours === "number" && p.sleepHours > 0 && p.sleepHours < 16 ? p.sleepHours : undefined,
+    bedtime: [0, 1, 2, 3].includes(p.bedtime as number) ? p.bedtime : undefined,
+    coffee: typeof p.coffee === "number" && p.coffee >= 0 && p.coffee < 15 ? Math.round(p.coffee) : undefined,
+    energy: d(p.energy),
+    tension: d(p.tension),
+    moved: typeof p.moved === "boolean" ? p.moved : undefined,
+  };
+  for (const k of Object.keys(patch) as (keyof Checkin)[]) if (patch[k] === undefined) delete patch[k];
+  return { patch, chips: r.chips.slice(0, 5).map((c) => str(c, 40)), ai: true };
+}
+
+export async function explainDiscovery(d: Discovery, card: KnowledgeCard, fetchImpl?: typeof fetch): Promise<{ text: string; ai: boolean }> {
+  const fallback = { text: `В твои дни так и было: ${d.text.toLowerCase()} (${d.days} дн.). Это связь, а не доказанная причина. ${card.summary}`, ai: false };
+  const r = await post<{ text: string; cardId: string }>("explain", { discovery: { text: d.text, days: d.days } }, fetchImpl);
+  return r?.text ? { text: str(r.text, 600), ai: true } : fallback;
 }
