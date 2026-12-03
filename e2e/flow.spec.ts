@@ -67,3 +67,29 @@ test("quiet focus: 30-second start, pause, resume from Today, flow questions", a
   await expect(page).toHaveURL(/\/today\/$/);
   await expect(page.getByRole("link", { name: /Вернуться к прерванной задаче/ })).toHaveCount(0);
 });
+
+test("demo mode uses its own data and erases it on exit; real data stays", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/me/settings/");
+  await page.getByRole("switch", { name: "Демо-режим" }).click();
+  await expect(page.getByRole("button", { name: "Выйти и стереть" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Новое открытие|Сон 7\+/ }).first()).toBeVisible({ timeout: 15000 });
+  await page.getByRole("button", { name: "Выйти и стереть" }).click();
+  await expect(page).toHaveURL(/\/me\/settings\/$/);
+  await expect(page.getByRole("button", { name: "Выйти и стереть" })).toHaveCount(0);
+  const dbs = await page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name));
+  expect(dbs).not.toContain("focusai-demo");
+  await page.goto("/today/");
+  await expect(page.getByText("Первые открытия — с 7-го дня")).toBeVisible();
+});
+
+test("export and delete everything", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/me/settings/");
+  const dl = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Экспорт в файл/ }).click();
+  expect((await dl).suggestedFilename()).toMatch(/\.json$/);
+  page.on("dialog", (d) => void d.accept());
+  await page.getByRole("button", { name: "Удалить всё" }).click();
+  await expect(page).toHaveURL(/onboarding|\/$/);
+});

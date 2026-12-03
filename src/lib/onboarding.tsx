@@ -4,6 +4,8 @@ import { emptyWheel, type SphereId, type Wheel } from "./spheres";
 
 /** Onboarding draft lives in memory only — nothing is stored before consent (screen 08). */
 export type Draft = {
+  /** Warmup «Цвет и слово» before consent: kept in memory, saved as the first test result after consent. */
+  warmup?: { kind: "reaction" | "stroop" | "sequence"; score: number; at: number };
   plantName: string;
   story: string;
   name?: string;

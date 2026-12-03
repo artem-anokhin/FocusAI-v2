@@ -1,4 +1,7 @@
 "use client";
+import { useEffect, useState } from "react";
+import { TreePine } from "lucide-react";
+import { plantedTrees } from "@/lib/mission";
 import { Card, Chip, Screen } from "@/components/ui";
 import { useAppData } from "@/lib/hooks";
 import { saveSettings, hasConsent } from "@/lib/db";
@@ -8,6 +11,8 @@ import { days as daysWord } from "@/lib/dates";
 export default function Growth() {
   const app = useAppData();
   const cur = stageFor(app.days);
+  const [trees, setTrees] = useState<number | null>(null);
+  useEffect(() => void plantedTrees().then(setTrees), []);
   const C = 2 * Math.PI * 32;
   const pct = Math.min(1, app.days / 30);
   return (
@@ -65,10 +70,12 @@ export default function Growth() {
         })}
       </ol>
       <Card tint={2} className="flex items-center gap-3">
-        <span className="h-10 w-10 flex-none rounded-xl bg-good" aria-hidden />
+        <span className="ib flex-none" style={{ background: "var(--good)", color: "#0f2d1d" }} aria-hidden>
+          <TreePine size={20} />
+        </span>
         <div>
-          <h3 style={{ fontSize: 15 }}>Зацветёт — посадим настоящее дерево</h3>
-          <p>Вместе с партнёрами в Казахстане</p>
+          <h3 style={{ fontSize: 15 }}>Зацветёт — партнёры посадят настоящее дерево</h3>
+          <p>{trees == null ? "Партнёров ищем — здесь появится счётчик посаженных деревьев." : `Уже посажено: ${trees}`}</p>
         </div>
       </Card>
       {!app.settings.showAll && (

@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useRef, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export type ThemeId = "d" | "a" | "b" | "c";
 export type Mode = "light" | "dark" | "system";
@@ -24,9 +24,10 @@ export function ThemeProvider({ children, initial, onChange }: Props) {
   const [override, setOverride] = useState<{ theme?: ThemeId; mode?: Mode }>({});
   const [systemDark, setSystemDark] = useState(false);
 
+  // Once the person picks a theme here, a late echo of an older saved value must not undo it.
+  const touched = useRef(false);
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync from persisted settings
-    if (initial?.theme && initial.mode) setState({ theme: initial.theme, mode: initial.mode });
+    if (!touched.current && initial?.theme && initial.mode) setState({ theme: initial.theme, mode: initial.mode });
   }, [initial?.theme, initial?.mode]);
 
   useEffect(() => {
@@ -54,14 +55,13 @@ export function ThemeProvider({ children, initial, onChange }: Props) {
 
   const set = useCallback(
     (p: { theme?: ThemeId; mode?: Mode }) => {
+      touched.current = true;
       setOverride({});
-      setState((s) => {
-        const next = { ...s, ...p };
-        onChange?.(next);
-        return next;
-      });
+      const next = { ...state, ...p };
+      setState(next);
+      onChange?.(next);
     },
-    [onChange],
+    [onChange, state],
   );
 
   const value = useMemo(() => ({ theme, mode, dark, set }), [theme, mode, dark, set]);

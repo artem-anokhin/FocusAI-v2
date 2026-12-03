@@ -82,7 +82,10 @@ export async function generate(prompt, { key, models, fetchImpl = fetch, wait = 
   return null;
 }
 
-export function createHandler(env, fetchImpl = fetch, wait = sleep) {
+/** Model log: which model answered, how fast, or that templates were used. Never the person's text. */
+export const logLine = (task, model, ms) => JSON.stringify({ at: new Date().toISOString(), task, model: model ?? "no-ai (templates)", ms });
+
+export function createHandler(env, fetchImpl = fetch, wait = sleep, log = console.log) {
   const models = String(env.GEMINI_MODELS || "gemini-2.5-flash").split(",").map((s) => s.trim()).filter(Boolean);
   const origin = env.ALLOWED_ORIGIN || "*";
   const headers = { "content-type": "application/json", "access-control-allow-origin": origin, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type", vary: "origin" };
@@ -99,7 +102,9 @@ export function createHandler(env, fetchImpl = fetch, wait = sleep) {
     } catch {
       return { status: 400, headers, body: JSON.stringify({ error: "bad json" }) };
     }
+    const t0 = Date.now();
     const out = await generate(task.prompt(body), { key: env.GEMINI_API_KEY, models, fetchImpl, wait });
+    log(logLine(path.replace(/^\//, ""), out?.model, Date.now() - t0));
     if (!out) return { status: 503, headers, body: JSON.stringify({ fallback: true, reason: "quota" }) };
     return { status: 200, headers, body: JSON.stringify({ model: out.model, ...out.json }) };
   };

@@ -8,6 +8,8 @@ Small Node server (no dependencies, only `fetch`) between the app and Gemini. Th
 - `POST /explain` `{ discovery, kb }` → explanation of a discovery.
 - `GET /health`.
 
+Each request writes one log line to stdout: time, endpoint, model (or "no-ai (templates)"), milliseconds — never the text.
+
 Every answer must contain `cardId` from the knowledge base sent in `kb`; the app checks that the card exists and otherwise uses templates.
 The app removes the name and runs the crisis rules before any request.
 

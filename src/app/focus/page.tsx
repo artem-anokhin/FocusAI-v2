@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
-import { Plus, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Plus, Users, X } from "lucide-react";
+import { shareLink, shareMsg } from "@/lib/share";
 import { Button, Card, Chip, Screen, Segmented, Toggle, TopBar } from "@/components/ui";
 import { AMBIENTS, type Ambient } from "@/lib/sound";
 import { FOCUS_MINUTES } from "@/lib/focus";
@@ -13,12 +14,33 @@ export default function Focus() {
   const [min, setMin] = useState<(typeof FOCUS_MINUTES)[number]>("25");
   const [amb, setAmb] = useState<Ambient>("silence");
   const [aside, setAside] = useState(true);
+  const [together, setTogether] = useState(false);
+  const [msg, setMsg] = useState("");
+  useEffect(() => {
+    // A friend's «Учиться вместе» link pre-fills the setup.
+    const q = new URLSearchParams(location.search);
+    if (!q.has("together")) return;
+    const m = q.get("min");
+    /* eslint-disable react-hooks/set-state-in-effect -- read URL once */
+    setTogether(true);
+    if (m && (FOCUS_MINUTES as readonly string[]).includes(m)) setMin(m as (typeof FOCUS_MINUTES)[number]);
+    if (q.get("task")) setTask(q.get("task")!);
+    if (AMBIENTS.some((a) => a.id === q.get("amb"))) setAmb(q.get("amb") as Ambient);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+  const invite = () => void shareLink(`${location.origin}/focus/?${new URLSearchParams({ together: "1", min, amb, task })}`, "Учиться вместе в FocusAI").then((r) => setMsg(shareMsg[r]));
   const params = (extra: Record<string, string> = {}) => new URLSearchParams({ min, amb, aside: aside ? "1" : "0", task, steps: steps.filter(Boolean).join("\n"), ...extra });
 
   return (
     <Screen>
       <TopBar back="/today/" title="Тихий заход" />
       <h1 className="title mt-2.5">Одна задача. Тишина.</h1>
+      {together && (
+        <Card tint={2}>
+          <h3>Друг зовёт учиться вместе</h3>
+          <p>Начните в одно время — каждый у себя. Без аккаунтов и слежки.</p>
+        </Card>
+      )}
       <Card>
         <label htmlFor="task" className="kicker mb-2 block">
           Что делаешь?
@@ -62,6 +84,14 @@ export default function Focus() {
         </div>
         <Toggle on={aside} onChange={setAside} label="Телефон в сторону" />
       </Card>
+      <button type="button" className="btn ghost small self-start" onClick={invite}>
+        <Users size={16} aria-hidden /> Учиться вместе · ссылка
+      </button>
+      {msg && (
+        <p className="note m-0" role="status">
+          {msg}
+        </p>
+      )}
       <div className="flex-1" />
       <Button href={`/focus/run/?${params()}`}>Начать · {min} минут</Button>
       <Button href={`/focus/run/?${params({ sec: "30" })}`} ghost>

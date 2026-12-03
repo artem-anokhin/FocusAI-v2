@@ -1,4 +1,4 @@
-import { giveConsent, saveSettings, setMeta } from "./db";
+import { db, giveConsent, saveSettings, setMeta } from "./db";
 import type { Draft } from "./onboarding";
 import { draftScores } from "./draftScores";
 import { mainNeed } from "./needs";
@@ -28,5 +28,6 @@ export async function finishOnboarding(draft: Draft, plan: PlanStep[], store: bo
   });
   await setMeta("startMap", { wheel: draft.wheel, who5: s.who5 ?? undefined, pss4: s.pss4 ?? undefined, readiness: s.readiness ?? undefined, at: now });
   await saveSettings(theme ?? {});
+  if (draft.warmup) await db.tests.add(draft.warmup);
   return true;
 }

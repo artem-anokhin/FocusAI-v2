@@ -19,3 +19,7 @@
 - Motion uses only transform/opacity; the one exception is the SVG stroke "draw" (check mark, radar outline), which is cheap and off with reduced motion. Screen changes animate content in (rise + fade) instead of View Transitions, so it works in every browser.
 - Focus «Старт за 30 секунд» runs a 30-second session first, then offers the full one. A paused session is kept (after consent) for 12 hours and offered on Today.
 - Knowledge base: 19 records from the old project, re-filed into the 10 required topics. Sample/limitations stay empty until checked against the source; 5 records up to 24 are TODO (KB_TARGET), not invented.
+- Demo mode uses a separate IndexedDB database (focusai-demo); turning it off deletes that database, the real one is never opened.
+- «Учиться вместе» and «Побей мой результат» are plain links with parameters (task, minutes, sound / test and score) — no accounts, no names.
+- The tree counter reads NEXT_PUBLIC_TREES_URL; empty shows «партнёров ищем».
+- Theme choice made in the app wins over a late echo of an older saved value (fixes a flaky reload).

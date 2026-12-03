@@ -9,6 +9,10 @@ type Meta = { key: "profile"; value: Profile } | { key: "consent"; value: Consen
 type MetaKey = Meta["key"];
 type MetaValue<K extends MetaKey> = Extract<Meta, { key: K }>["value"];
 
+/** Demo mode lives in its own database, so real data is never touched. */
+export const DEMO_KEY = "focusai-demo";
+export const isDemo = () => typeof localStorage !== "undefined" && localStorage.getItem(DEMO_KEY) === "1";
+
 class FocusDB extends Dexie {
   meta!: Table<Meta, MetaKey>;
   checkins!: Table<Checkin, string>;
@@ -19,7 +23,7 @@ class FocusDB extends Dexie {
   tests!: Table<TestResult, number>;
   focus!: Table<FocusSession, number>;
   constructor() {
-    super("focusai");
+    super(isDemo() ? "focusai-demo" : "focusai");
     this.version(1).stores({
       meta: "key",
       checkins: "date",

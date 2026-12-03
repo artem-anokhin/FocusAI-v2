@@ -32,7 +32,10 @@ test("handler: no key → fallback, unknown path → 404", async () => {
   const h = createHandler({});
   expect((await h("POST", "/explain", "{}")).status).toBe(503);
   expect((await h("POST", "/nope", "{}")).status).toBe(404);
-  const h2 = createHandler({ GEMINI_API_KEY: "k" }, async () => ok({ text: "t", cardId: "sleep-hours" }));
-  const res = await h2("POST", "/explain", JSON.stringify({ discovery: { text: "x", days: 9 }, kb: [] }));
+  const lines: string[] = [];
+  const h2 = createHandler({ GEMINI_API_KEY: "k" }, async () => ok({ text: "t", cardId: "sleep-hours" }), async () => {}, (l: string) => lines.push(l));
+  const res = await h2("POST", "/explain", JSON.stringify({ discovery: { text: "секрет", days: 9 }, kb: [] }));
   expect(JSON.parse(res.body)).toMatchObject({ text: "t", cardId: "sleep-hours" });
+  expect(JSON.parse(lines[0]!)).toMatchObject({ task: "explain", model: "gemini-2.5-flash" });
+  expect(lines[0]).not.toContain("секрет"); // the discovery text is not logged
 });

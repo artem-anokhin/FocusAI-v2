@@ -3,6 +3,7 @@ import { useCallback, useEffect, type ReactNode } from "react";
 import { ThemeProvider, type Mode, type ThemeId } from "@/lib/theme";
 import { getMeta, hasConsent, saveSettings, useLive } from "@/lib/db";
 import { OnboardingProvider } from "@/lib/onboarding";
+import { DemoBanner } from "@/components/DemoBanner";
 
 export function Providers({ children }: { children: ReactNode }) {
   useEffect(() => {
@@ -17,7 +18,10 @@ export function Providers({ children }: { children: ReactNode }) {
   const initial = settings ? { theme: settings.theme, mode: settings.mode } : null;
   return (
     <ThemeProvider initial={initial} onChange={persist}>
-      <OnboardingProvider>{children}</OnboardingProvider>
+      <OnboardingProvider>
+        <DemoBanner />
+        {children}
+      </OnboardingProvider>
     </ThemeProvider>
   );
 }

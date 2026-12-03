@@ -1,4 +1,6 @@
 "use client";
+import { shareLink, shareMsg } from "@/lib/share";
+import { useOnboarding } from "@/lib/onboarding";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Card, Screen, TopBar, type Tint } from "@/components/ui";
 import { Locked } from "@/components/Locked";
@@ -26,15 +28,26 @@ export default function Tests() {
   const [run, setRun] = useState<TestKind | null>(null);
   const [last, setLast] = useState<{ kind: TestKind; score: number } | null>(null);
   const [warmup, setWarmup] = useState(false);
+  const [challenge, setChallenge] = useState<{ kind: TestKind; score: number } | null>(null);
+  const [msg, setMsg] = useState("");
+  const { update } = useOnboarding();
 
   useEffect(() => {
-    const r = new URLSearchParams(window.location.search).get("run") as TestKind | null;
+    const q = new URLSearchParams(window.location.search);
+    const r = q.get("run") as TestKind | null;
     if (r && TESTS.some((t) => t.kind === r)) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- start from URL
       setRun(r);
       setWarmup(true);
     }
+    const c = q.get("challenge") as TestKind | null;
+    const sc = Number(q.get("score"));
+    if (c && TESTS.some((t) => t.kind === c) && sc > 0) {
+      setChallenge({ kind: c, score: sc });
+      setWarmup(true);
+    }
   }, []);
+  const challengeLink = (kind: TestKind, score: number) => void shareLink(`${location.origin}/me/tests/?challenge=${kind}&score=${score}`, "Побей мой результат").then((r) => setMsg(shareMsg[r]));
 
   const done = useCallback(
     async (score: number) => {
@@ -42,8 +55,9 @@ export default function Tests() {
       setRun(null);
       setLast({ kind, score });
       if (await hasConsent()) await write(() => db.tests.add({ kind, at: Date.now(), score }));
+      else if (warmup) update({ warmup: { kind, score, at: Date.now() } });
     },
-    [run],
+    [run, warmup, update],
   );
 
   const by = (k: TestKind) => results.filter((r) => r.kind === k);
@@ -85,6 +99,27 @@ export default function Tests() {
             const tr = trend(by(last.kind), TESTS.find((t) => t.kind === last.kind)!.better);
             return tr ? `Твоё среднее раньше — ${fmt(last.kind, tr.avg)}. ${tr.good ? "Сегодня лучше обычного." : "Сегодня чуть иначе — это нормально."}` : "Это первая точка твоего тренда.";
           })()}</p>
+          {challenge?.kind === last.kind && (
+            <p style={{ color: "var(--dark-ink)" }}>
+              {(TESTS.find((t) => t.kind === last.kind)!.better === "lower" ? last.score < challenge.score : last.score > challenge.score) ? "Ты побил результат друга." : `Результат друга — ${fmt(challenge.kind, challenge.score)}. Можно попробовать ещё раз.`}
+            </p>
+          )}
+          <button type="button" className="btn small mt-2.5" style={{ background: "var(--on-dark-bg)", color: "var(--on-dark-ink)", boxShadow: "none" }} onClick={() => challengeLink(last.kind, last.score)}>
+            Побей мой результат · ссылка
+          </button>
+          {msg && <p role="status">{msg}</p>}
+        </Card>
+      )}
+      {challenge && !last && (
+        <Card tint={3}>
+          <p className="eyebrow">Тебя вызвали</p>
+          <h3 className="mt-1">
+            {TESTS.find((t) => t.kind === challenge.kind)!.title}: {fmt(challenge.kind, challenge.score)}
+          </h3>
+          <p>Побей результат друга. Без аккаунтов: всё в ссылке, результат останется у тебя.</p>
+          <button type="button" className="btn small mt-2.5" onClick={() => setRun(challenge.kind)}>
+            Попробовать
+          </button>
         </Card>
       )}
       {TESTS.map((t, i) => {

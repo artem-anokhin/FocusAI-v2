@@ -422,3 +422,4 @@ a.chip {
 .stories .st-t { margin: 0; font-size: 16px; line-height: 1.45; color: #fff; }
 .scroll-row { scrollbar-width: none; }
 .scroll-row::-webkit-scrollbar { display: none; }
+label.card:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

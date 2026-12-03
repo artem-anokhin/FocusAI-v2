@@ -1,7 +1,9 @@
 "use client";
+import { disableDemo, enableDemo } from "@/components/DemoBanner";
+import { isDemo } from "@/lib/db";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Card, Screen, Segmented, Toggle, TopBar } from "@/components/ui";
 import { useAppData } from "@/lib/hooks";
@@ -20,6 +22,9 @@ export default function Settings() {
   const app = useAppData();
   const router = useRouter();
   const file = useRef<HTMLInputElement>(null);
+  const [demo, setDemo] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- read on the client only
+  useEffect(() => setDemo(isDemo()), []);
   const [time, setTime] = useState("21:30");
   const [msg, setMsg] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -67,6 +72,13 @@ export default function Settings() {
       </Card>
 
       <h2 className="eyebrow mt-1">Функции</h2>
+      <Card className="flex items-center justify-between gap-2" style={{ padding: "10px 16px" }}>
+        <div>
+          <h3 style={{ margin: 0 }}>Демо-режим</h3>
+          <p>Примерные данные на 14 дней — для показа. Твои данные не трогаем; выход стирает демо целиком.</p>
+        </div>
+        <Toggle on={demo} onChange={(v) => void (v ? enableDemo() : disableDemo())} label="Демо-режим" />
+      </Card>
       <Card className="flex items-center justify-between gap-2" style={{ padding: "10px 16px" }}>
         <div>
           <h3 style={{ margin: 0 }}>Показать всё сразу</h3>
@@ -125,6 +137,11 @@ export default function Settings() {
         <Row>
           <Link href="/me/privacy/" className="flex min-h-11 flex-1 items-center justify-between text-[14px] font-bold text-head">
             Как работает AI и приватность <ChevronRight size={18} className="text-muted" aria-hidden />
+          </Link>
+        </Row>
+        <Row>
+          <Link href="/me/about/" className="flex min-h-11 flex-1 items-center justify-between text-[14px] font-bold text-head">
+            О проекте <ChevronRight size={18} className="text-muted" aria-hidden />
           </Link>
         </Row>
         <Row last>
