@@ -73,12 +73,16 @@ export default function Minutka() {
   const [open, setOpen] = useState<SphereId | null>(null);
   const [newTag, setNewTag] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [date, setDate] = useState(dayKey());
   const set = (p: Partial<Checkin>) => setC((x) => ({ ...x, ...p }));
 
   useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read URL once
-    if (new URLSearchParams(window.location.search).get("step") === "2") setStep(2);
-    void db.checkins.get(dayKey()).then((x) => x && setC(x));
+    if (q.get("step") === "2") setStep(2);
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(q.get("date") ?? "") && q.get("date")! <= dayKey() ? q.get("date")! : dayKey();
+    setDate(d);
+    void db.checkins.get(d).then((x) => x && setC(x));
   }, []);
 
   const save = async () => {
@@ -86,8 +90,8 @@ export default function Minutka() {
       setError("Хранение выключено — отметка не сохранится. Включи его в «Настройки и данные».");
       return;
     }
-    await saveCheckin({ ...c, date: dayKey(), savedAt: Date.now() });
-    router.push("/today/");
+    await saveCheckin({ ...c, date, savedAt: Date.now() });
+    router.push(date === dayKey() ? "/today/" : "/insights/stats/");
   };
   const toggleTag = (t: string) => set({ tags: c.tags.includes(t) ? c.tags.filter((x) => x !== t) : [...c.tags, t] });
   const tags = [...DEFAULT_TAGS.slice(0, 4), ...c.tags.filter((t) => !DEFAULT_TAGS.slice(0, 4).includes(t as (typeof DEFAULT_TAGS)[number]))];
@@ -160,7 +164,7 @@ export default function Minutka() {
   return (
     <Screen>
       <ProgressTop back="/today/" close value={0.5} label="1/2" />
-      <p className="eyebrow mt-2">Минутка</p>
+      <p className="eyebrow mt-2">Минутка{date !== dayKey() ? ` · ${date.split("-").reverse().slice(0, 2).join(".")}` : ""}</p>
       <h1 className="title">Быстрый пульс</h1>
       <p className="kicker text-[14px]">Сравни с вчера — так точнее, чем шкала.</p>
       <Card>
