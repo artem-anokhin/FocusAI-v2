@@ -25,7 +25,12 @@ node server.mjs           # http://localhost:8787
 ```
 In the app: `NEXT_PUBLIC_AI_PROXY_URL=http://localhost:8787 npm run dev` (empty → no-AI mode).
 
-## Deploy (not done yet)
+## Deployed
+- Proxy: https://focusai-ai-proxy.vercel.app (Vercel project `focusai-ai-proxy`, runs `server.mjs`). Env: `GEMINI_API_KEY` (secret, set in the Vercel dashboard), `GEMINI_MODELS`, `ALLOWED_ORIGIN=https://focusai-v2.vercel.app`.
+- App: https://focusai-v2.vercel.app with `NEXT_PUBLIC_AI_PROXY_URL=https://focusai-ai-proxy.vercel.app`.
+- Redeploy: `npx vercel deploy --prod` in `ai-proxy/` (proxy) or the project root (app).
+
+## Deploy elsewhere
 Any Node 20+ host works (Render, Railway, Fly.io, a VPS):
 1. Deploy this folder; start command `node server.mjs`.
 2. Set env: `GEMINI_API_KEY`, `GEMINI_MODELS`, `ALLOWED_ORIGIN` (the app's URL), `PORT` if the host requires it.
