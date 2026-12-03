@@ -26,7 +26,7 @@ node server.mjs           # http://localhost:8787
 In the app: `NEXT_PUBLIC_AI_PROXY_URL=http://localhost:8787 npm run dev` (empty → no-AI mode).
 
 ## Deployed
-- Proxy: https://focusai-ai-proxy.vercel.app (Vercel project `focusai-ai-proxy`, runs `server.mjs`). Env: `GEMINI_API_KEY` (secret, set in the Vercel dashboard), `GEMINI_MODELS`, `ALLOWED_ORIGIN=https://focusai-v2.vercel.app`.
+- Proxy: https://focusai-ai-proxy.vercel.app (Vercel project `focusai-ai-proxy`, runs `server.mjs`). Env: `GEMINI_API_KEY` (secret, set in the Vercel dashboard), `GEMINI_MODELS=gemini-3.5-flash-lite,gemini-3.5-flash` (gemini-2.5 is closed for new keys), `ALLOWED_ORIGIN=https://focusai-v2.vercel.app`.
 - App: https://focusai-v2.vercel.app with `NEXT_PUBLIC_AI_PROXY_URL=https://focusai-ai-proxy.vercel.app`.
 - Redeploy: `npx vercel deploy --prod` in `ai-proxy/` (proxy) or the project root (app).
 

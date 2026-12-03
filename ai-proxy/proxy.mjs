@@ -53,7 +53,7 @@ export function classify429(body) {
  * Model chain from env: each model is tried in order. 429 per-minute → wait and retry once; 429 daily → next model.
  * Returns null when every model is exhausted (the client then uses templates, "no-AI mode").
  */
-export async function generate(prompt, { key, models, fetchImpl = fetch, wait = sleep }) {
+export async function generate(prompt, { key, models, fetchImpl = fetch, wait = sleep, errors = [] }) {
   for (const model of models) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const res = await fetchImpl(`${API}/${model}:generateContent`, {
@@ -70,10 +70,16 @@ export async function generate(prompt, { key, models, fetchImpl = fetch, wait = 
           break; // malformed answer → next model
         }
       }
+      const errText = res.ok ? "" : await res.text().catch(() => "");
+      if (!res.ok) errors.push({ model, status: res.status, message: (errText.match(/"message"\s*:\s*"([^"]{0,160})/)?.[1] ?? "").replace(key, "***") });
       if (res.status === 429) {
-        const c = classify429(await res.text());
+        const c = classify429(errText);
         if (c.daily || attempt === 1) break;
         await wait(c.delayMs);
+        continue;
+      }
+      if (res.status >= 500 && attempt === 0) {
+        await wait(1500); // overloaded → one short pause and retry
         continue;
       }
       break; // other errors → next model
@@ -86,7 +92,7 @@ export async function generate(prompt, { key, models, fetchImpl = fetch, wait = 
 export const logLine = (task, model, ms) => JSON.stringify({ at: new Date().toISOString(), task, model: model ?? "no-ai (templates)", ms });
 
 export function createHandler(env, fetchImpl = fetch, wait = sleep, log = console.log) {
-  const models = String(env.GEMINI_MODELS || "gemini-2.5-flash").split(",").map((s) => s.trim()).filter(Boolean);
+  const models = String(env.GEMINI_MODELS || "gemini-3.5-flash-lite").split(",").map((s) => s.trim()).filter(Boolean);
   const origin = env.ALLOWED_ORIGIN || "*";
   const headers = { "content-type": "application/json", "access-control-allow-origin": origin, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type", vary: "origin" };
   return async function handle(method, path, rawBody) {
@@ -103,9 +109,10 @@ export function createHandler(env, fetchImpl = fetch, wait = sleep, log = consol
       return { status: 400, headers, body: JSON.stringify({ error: "bad json" }) };
     }
     const t0 = Date.now();
-    const out = await generate(task.prompt(body), { key: env.GEMINI_API_KEY, models, fetchImpl, wait });
+    const errors = [];
+    const out = await generate(task.prompt(body), { key: env.GEMINI_API_KEY, models, fetchImpl, wait, errors });
     log(logLine(path.replace(/^\//, ""), out?.model, Date.now() - t0));
-    if (!out) return { status: 503, headers, body: JSON.stringify({ fallback: true, reason: "quota" }) };
+    if (!out) return { status: 503, headers, body: JSON.stringify({ fallback: true, reason: errors.some((e) => e.status === 429) ? "quota" : "model error", errors }) };
     return { status: 200, headers, body: JSON.stringify({ model: out.model, ...out.json }) };
   };
 }

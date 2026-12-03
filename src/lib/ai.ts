@@ -15,7 +15,7 @@ const KB = CARDS.map((c) => ({ id: c.id, title: c.title, summary: c.summary }));
 async function post<T>(path: string, body: unknown, fetchImpl: typeof fetch = fetch): Promise<T | null> {
   if (!PROXY_URL) return null;
   const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 25_000);
+  const t = setTimeout(() => ctl.abort(), 45_000);
   try {
     const res = await fetchImpl(`${PROXY_URL}/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...(body as object), kb: KB }), signal: ctl.signal });
     if (!res.ok) return null;

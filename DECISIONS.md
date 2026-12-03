@@ -25,3 +25,4 @@
 - Theme choice made in the app wins over a late echo of an older saved value (fixes a flaky reload).
 - Theme decor is drawn behind content (.screen::before, isolation) at low opacity in dark mode; nothing sits under body text.
 - Lighthouse mobile (simulated 4G): performance 90–98, accessibility 100 on main screens. Only Montserrat is preloaded; theme fonts A/B/C load when used. Screen entrance animation runs only after the first navigation, so the first paint is not delayed. Card titles are h2 (heading order).
+- AI: Gemini 2.5 models are closed for new keys, so the chain is gemini-3.5-flash-lite → gemini-3.5-flash. Overload (5xx) gets one retry after 1.5 s; the client waits up to 45 s, then uses templates. A failed proxy answer lists the model errors (no key, no text) to make problems visible.
