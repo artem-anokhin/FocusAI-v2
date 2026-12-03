@@ -9,6 +9,7 @@ test("tab bar navigates between sections", async ({ page }) => {
   await expect(page).toHaveURL(/\/insights\/week\/$/);
   await nav.getByRole("link", { name: "Скажи" }).click();
   await expect(page).toHaveURL(/\/say\/$/);
+  await page.getByRole("link", { name: "Назад" }).click();
   await nav.getByRole("link", { name: "Рост" }).click();
   await expect(page).toHaveURL(/\/growth\/$/);
   await nav.getByRole("link", { name: "Я", exact: true }).click();

@@ -11,7 +11,7 @@ const routes = [
   ["10-quick-plan", "/onboarding/quick-plan/?demo=1"], ["11-today", "/today/"], ["12-say", "/say/"], ["13-minutka", "/minutka/"],
   ["14-minutka2", "/minutka/?step=2"], ["15-insights", "/insights/"], ["16-insight", "/insights/item/?id=sleep-focus"],
   ["17-experiment", "/experiment/"], ["18-week", "/insights/week/"], ["19-stats", "/insights/stats/"], ["20-library", "/insights/library/"],
-  ["21-focus", "/focus/"], ["22-focus-run", "/focus/run/?min=25"], ["23-breathe", "/breathe/"], ["24-growth", "/growth/"],
+  ["21-focus", "/focus/"], ["22-focus-run", "/focus/run/?min=25&amb=rain&task=Конспект по статистике&demo=1"], ["23-breathe", "/breathe/"], ["24-growth", "/growth/"],
   ["25-bad-day", "/bad-day/"], ["26-me", "/me/"], ["27-theme", "/me/theme/"], ["28-habits", "/me/habits/"], ["29-goals", "/me/goals/"],
   ["30-tests", "/me/tests/"], ["31-settings", "/me/settings/"], ["32-privacy", "/me/privacy/"], ["33-map", "/me/map/"], ["kit", "/dev/kit/"],
 ];

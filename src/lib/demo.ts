@@ -61,8 +61,9 @@ export async function seedDemo(days = 23) {
   ]);
   await db.goals.add({ wish: "Ходить в зал 2 раза в неделю", outcome: "Больше энергии и меньше тревоги", obstacle: "После пар нет сил", plan: "Если после пар нет сил, то иду хотя бы на 20 минут лёгкой тренировки", createdAt: now });
   await db.notes.bulkAdd([
-    { at: now - 3600e3, text: "Сегодня тяжело собраться, много пар и контрольная завтра" },
     { at: now - 864e5, text: "Прогулка после пар реально помогла" },
+    { at: Math.max(new Date().setHours(0, 5), now - 4 * 3600e3), text: "опять лёг в три, весь день как варёный" },
+    { at: now - 60e3, text: "выпил три кофе, чтобы досидеть пары" },
   ]);
   await db.tests.bulkAdd([
     ...[312, 298, 305, 287, 281].map((score, i) => ({ kind: "reaction" as const, at: now - (5 - i) * 864e5, score })),
