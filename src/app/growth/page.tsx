@@ -40,7 +40,7 @@ export default function Growth() {
           const feats = featuresOn(s.day).map((f) => FEATURE_LABEL[f]);
           const left = s.day - app.days;
           return (
-            <li key={s.label} className={`flex gap-3 py-3 ${i < STAGES.length - 1 ? "border-b border-line" : ""}`} style={{ opacity: reached ? 1 : 0.75 }}>
+            <li key={s.label} className={`flex gap-3 py-3 ${i < STAGES.length - 1 ? "border-b border-line" : ""}`}>
               <span
                 className="h-[34px] w-[34px] flex-none rounded-full"
                 style={reached ? { background: isCur ? "var(--accent)" : "var(--good)" } : { border: `2px dashed ${s.day >= 30 ? "#F08FA8" : "var(--accent)"}`, boxSizing: "border-box" }}

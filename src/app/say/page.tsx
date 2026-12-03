@@ -90,7 +90,7 @@ export default function Say() {
         <div key={`${n.at}`} className="contents">
           <div className="max-w-[78%] self-end text-[15px] leading-[1.4]" style={{ background: "var(--accent)", color: "var(--accent-ink)", borderRadius: "20px 20px 6px 20px", padding: "12px 16px" }}>
             {n.text}
-            <div className="mt-1 text-right text-[10px] opacity-80">{time(n.at)}</div>
+            <div className="mt-1 text-right text-[10px]">{time(n.at)}</div>
           </div>
           {n.crisis ? (
             <CrisisCard />

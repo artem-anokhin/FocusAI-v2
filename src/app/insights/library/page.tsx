@@ -53,7 +53,7 @@ export default function Library() {
           <ul className="m-0 mt-1 list-none p-0">
             {card.sources.map((s) => (
               <li key={s.url}>
-                <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-[13px] font-semibold underline" style={{ color: "var(--accent)" }}>
+                <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-[13px] font-semibold underline" style={{ color: "var(--eyebrow)" }}>
                   {s.name}
                 </a>
               </li>
