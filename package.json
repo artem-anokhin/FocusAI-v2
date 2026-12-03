@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "shots": "node scripts/shots.mjs"
+    "shots": "node scripts/shots.mjs",
+    "compare": "node scripts/compare.mjs"
   },
   "dependencies": {
     "dexie": "^4.4.7",

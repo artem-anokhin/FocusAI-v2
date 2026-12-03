@@ -1,0 +1,87 @@
+# Checklist
+
+☐ not done · ◐ partly · ☑ done and checked. "Checked by": unit = Vitest, e2e = Playwright, cmp = compare.mjs vs mockup, axe = a11y.
+
+## 2.1 Features
+
+| # | Feature | Status | Checked by / note |
+|---|---|---|---|
+| 1 | Name and plant name (default «Фоку»), change in settings | ☑ | unit (merge), cmp 01/31 |
+| 2 | Warmup «Цвет и слово», saved as first mini-test result | ◐ | result is lost before consent → keep and save after consent |
+| 3 | «Расскажи о себе» text/voice, hints | ☑ | cmp 02 |
+| 4 | «Я понял так»: facts/goals, editable, ≤2 questions, manual in no-AI mode | ☑ | unit (parseStory, ai), cmp 03 |
+| 5 | Fallback path: one question | ☑ | e2e onboarding, cmp 09 |
+| 6 | Wheel 7 spheres, prefill, one soft clarification | ☑ | unit (merge), cmp 04 |
+| 7 | WHO-5, PSS-4, readiness, skippable | ☑ | unit (scales), cmp 05 |
+| 8 | Map: radar, weak spot, 3 numbers; repeat in 30 days with overlay | ☑ | cmp 06/33 |
+| 9 | Main and next need + why; «не совсем» → wheel | ☑ | unit (needs), cmp 07 |
+| 10 | 3-step plan with sources, «общий совет», consent, help numbers | ☑ | e2e, cmp 08/10 |
+| 11 | Today: date, week, stage, Minutka, Say, discovery, focus, breathe, experiment, tip of the day, habits today | ◐ | no tip of the day, no habits |
+| 12 | Say: notes, reply, evening draft → yes saves / fix opens Minutka | ☑ | cmp 12 |
+| 13 | Notes: by day, search, delete | ◐ | check search/delete |
+| 14 | Minutka step 1 | ☑ | e2e flow, cmp 13 |
+| 15 | Minutka step 2, «+1 лист» | ◐ | no celebration |
+| 16 | Focus setup: task, 2–4 micro-steps, durations, sound, phone away, «Старт за 30 секунд» | ◐ | no micro-steps, no 30-second start |
+| 17 | Focus session: ring, pause, finish; resume on Today | ◐ | no resume |
+| 18 | After session: 3 flow questions 1–5 | ☐ | |
+| 19 | Breathe 4–6: 1/3/5 min, animation, hints, sound | ☑ | cmp 23 |
+| 20 | Experiment: 7 days yes/no, compare, confirmed → instruction | ☑ | unit (experiments), cmp 17 |
+| 21 | Bad day recipe | ☑ | cmp 25 |
+| 22 | My instruction: list, statuses, sphere filter | ◐ | add «нужно ещё N дней» |
+| 23 | Discovery screen: chart, «связано · N», AI with ID, source, experiment | ☑ | unit (ai), cmp 16 |
+| 24 | Week: type, 4 numbers, best day, start→now; stories + share card | ◐ | no stories, no share |
+| 25 | Chapter summary on day 30 | ☐ | |
+| 26 | Stats: 14/30 days charts, calendar → Minutka | ◐ | add 30 days |
+| 27 | Library: search, topics, cards with source; record format; TODO up to 24 | ◐ | add sample/limits fields and TODOs |
+| 28 | Growth: 5 stages, what's open, no loss | ☑ | unit (unlocks), cmp 24 |
+| 29 | Unlock by days with a gift screen; «показать всё» | ◐ | no gift screen |
+| 30 | Tree mission, counter from config (stub) | ☐ | |
+| 31 | Me hub | ☑ | cmp 26 |
+| 32 | Appearance: themes, mode, plants/backgrounds by regularity | ☑ | e2e flow (theme), cmp 27 |
+| 33 | Habits: ≤5, ideas, N of 7, mark on Today | ◐ | not on Today |
+| 34 | Goals WOOP | ☑ | cmp 29 |
+| 35 | Mini-tests, trend, link with data | ☑ | unit (minitests), cmp 30 |
+| 36 | «Учиться вместе» link, «Побей мой результат» | ☐ | |
+| 37 | Settings incl. demo mode, about | ◐ | no demo mode, no «О проекте» |
+| 38 | Demo mode: 14 days, banner, one button off and erase | ☐ | only /dev/seed |
+| 39 | Privacy | ☑ | cmp 32 |
+| 40 | AI proxy: chain, no-AI, ID check, «Ответ AI», model log | ◐ | no model log |
+| 41 | Crisis rules on device; low scores → help card | ☑ | unit (crisis, ai) |
+| 42 | PWA: install, offline, update without data loss | ◐ | verify offline in e2e |
+
+## Screens (cmp = compare.mjs light; dark where a mockup exists)
+
+| Screen | Status | Note |
+|---|---|---|
+| 00 TabBar | ☑ | cmp |
+| 01 Welcome | ☑ | |
+| 02 Intro | ☑ | |
+| 03 Parsed | ☑ | |
+| 04 Wheel | ◐ | sphere icons are empty squares |
+| 05 Survey | ☑ | |
+| 06 Map | ☑ | |
+| 07 Needs | ☑ | |
+| 08 Plan | ☑ | |
+| 09 Question | ◐ | icons empty |
+| 10 Quick plan | ☑ | |
+| 11 Today | ◐ | tip, habits; dark ☑ |
+| 12 Say | ☑ | |
+| 13 Minutka | ☑ | |
+| 14 Minutka 2 | ◐ | icons empty |
+| 15 Insights | ☑ | dark ☑ |
+| 16 Insight | ◐ | chart axes |
+| 17 Experiment | ☑ | |
+| 18 Week | ◐ | stories |
+| 19 Stats | ◐ | 30 days, today mark |
+| 20 Library | ☑ | |
+| 21 Focus | ◐ | micro-steps; dark ☑ |
+| 22 Focus run | ☑ | |
+| 23 Breathe | ☑ | |
+| 24 Growth | ◐ | tree mission |
+| 25 Bad day | ☑ | |
+| 26 Me | ☑ | dark ☑ |
+| 27 Theme | ☑ | |
+| 28 Habits | ☑ | |
+| 29 Goals | ☑ | |
+| 30 Tests | ◐ | share link |
+| 31 Settings | ◐ | demo, about |
