@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+shots
+shots-before
+compare
+test-results
+playwright-report
+ai-proxy/.env
+.env*
+!.env.example
