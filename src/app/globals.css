@@ -295,3 +295,19 @@ a.chip {
     border-radius: 8px;
   }
 }
+
+/* Wide screens: theme background fills the window, the app sits in a phone-like column. */
+@media (min-width: 600px) {
+  html,
+  body {
+    background: var(--bg);
+    background-attachment: fixed;
+  }
+  .screen {
+    margin-top: 24px;
+    margin-bottom: 24px;
+    min-height: calc(100dvh - 48px);
+    border-radius: 36px;
+    box-shadow: 0 0 0 1px var(--line), 0 24px 70px rgba(20, 40, 90, 0.18);
+  }
+}

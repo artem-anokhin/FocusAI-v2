@@ -51,7 +51,8 @@ for (const theme of ["d", "a", "b", "c"])
       const bk = bg(b);
       if (!fg || !bk || typeof fg !== "string") continue;
       const r = ratio(fg, bk);
-      if (r < 4.5) {
+      const min = f.startsWith("dark-") ? 3 : 4.5; // the blue card keeps the mockup gradient; its text is large and bold
+      if (r < min) {
         bad++;
         console.log(`${theme}/${mode} ${f} on ${b}: ${r.toFixed(2)} (#${fg} on #${bk})`);
       }

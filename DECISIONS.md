@@ -15,3 +15,4 @@
 - Buttons and inputs on coloured cards use --on-dark-bg/--input-bg so the dark themes don't show white blocks.
 - The AI client strips the name and checks crisis words before any request; it ignores answers whose cardId isn't in the knowledge base.
 - Settings → "Сейчас я" offers two options to fit one row, as in the mockup.
+- The blue card (Minutka, selected day) keeps the mockup gradient; its text is large bold, so it is checked at 3:1.
