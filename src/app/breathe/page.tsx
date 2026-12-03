@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ChevronLeft, Volume2, VolumeX } from "lucide-react";
+import { ChevronLeft, Volume2, VolumeX , Wind } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button, Card, Chip, Orb, Screen } from "@/components/ui";
 import { mmss } from "@/components/Timer";
@@ -61,7 +61,7 @@ export default function Breathe() {
         {done ? "Готово. Как ты?" : !running && elapsed === 0 ? "Найди удобное положение" : inhale ? "Медленный вдох…" : "Долгий выдох…"}
       </p>
       <div className="text-[54px] font-extrabold leading-[1.05] tracking-[-0.05em] text-head" role="timer">
-        {mmss(elapsed)}
+        {mmss(elapsed === 0 && !running ? total : elapsed)}
       </div>
       {elapsed === 0 && !running ? (
         <div className="flex gap-1.5" role="radiogroup" aria-label="Длительность">
@@ -75,7 +75,7 @@ export default function Breathe() {
         <p className="kicker">из {mmss(total)}</p>
       )}
       <Card className="mt-1.5 flex w-full items-center gap-3 text-left">
-        <span className="h-9 w-9 flex-none rounded-xl" style={{ background: "var(--t1)" }} aria-hidden />
+        <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl" style={{ background: "var(--t1)", color: "var(--ink-head)" }} aria-hidden><Wind size={18} /></span>
         <div>
           <h3 style={{ fontSize: 14 }}>Опусти плечи</h3>
           <p style={{ fontSize: 12 }}>Найди ритм, в котором легко. Если кружится голова — дыши как обычно.</p>

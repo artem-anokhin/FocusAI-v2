@@ -1,4 +1,5 @@
 "use client";
+import { BookOpen } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AiBadge, Button, Card, Chip, Screen, TopBar } from "@/components/ui";
 import { useAppData } from "@/lib/hooks";
@@ -94,7 +95,7 @@ export default function InsightItem() {
       )}
       {card && (
         <Card href={`/insights/library/?card=${card.id}`} className="flex items-center gap-3">
-          <span className="h-9 w-9 flex-none rounded-xl" style={{ background: "var(--t5)" }} aria-hidden />
+          <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl" style={{ background: "var(--t5)", color: "var(--ink-head)" }} aria-hidden><BookOpen size={18} /></span>
           <div>
             <h3 style={{ fontSize: 14 }}>Источник: {card.sources[0]?.name}</h3>
             <p style={{ fontSize: 12 }}>Запись базы знаний · {card.evidence.toLowerCase()}</p>

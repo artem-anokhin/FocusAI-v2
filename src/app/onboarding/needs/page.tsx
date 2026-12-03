@@ -1,4 +1,5 @@
 "use client";
+import { Gauge } from "lucide-react";
 import { Button, Card, ProgressTop, Screen } from "@/components/ui";
 import { useDemoDraft, useOnboarding } from "@/lib/onboarding";
 import { demoDraft } from "@/lib/demo";
@@ -48,7 +49,7 @@ export default function Needs() {
       )}
       {draft.readiness != null && (
         <Card className="flex items-center gap-3">
-          <span className="h-9 w-9 flex-none rounded-xl" style={{ background: "var(--t1)" }} aria-hidden />
+          <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl" style={{ background: "var(--t1)", color: "var(--ink-head)" }} aria-hidden><Gauge size={18} /></span>
           <div>
             <h3 style={{ fontSize: 15 }}>Готовность {draft.readiness} из 10</h3>
             <p>{draft.readiness >= 6 ? "Ты настроен менять — начнём с малого, чтобы не перегореть." : "Начнём совсем с малого — без давления."}</p>
