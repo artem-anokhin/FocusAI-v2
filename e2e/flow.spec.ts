@@ -47,6 +47,7 @@ test("onboarding → Minutka → discovery → theme", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "c");
   await page.getByRole("radio", { name: "Тёмная" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem("focusai-theme") ?? "{}").mode === "dark"); // saved
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "c");
   await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");

@@ -7,7 +7,7 @@
 | # | Feature | Status | Checked by / note |
 |---|---|---|---|
 | 1 | Name and plant name (default «Фоку»), change in settings | ☑ | unit (merge), cmp 01/31 |
-| 2 | Warmup «Цвет и слово», saved as first mini-test result | ◐ | result is lost before consent → keep and save after consent |
+| 2 | Warmup «Цвет и слово», saved as first mini-test result | ☑ | kept in memory, saved after consent (finishOnboarding) |
 | 3 | «Расскажи о себе» text/voice, hints | ☑ | cmp 02 |
 | 4 | «Я понял так»: facts/goals, editable, ≤2 questions, manual in no-AI mode | ☑ | unit (parseStory, ai), cmp 03 |
 | 5 | Fallback path: one question | ☑ | e2e onboarding, cmp 09 |
@@ -18,7 +18,7 @@
 | 10 | 3-step plan with sources, «общий совет», consent, help numbers | ☑ | e2e, cmp 08/10 |
 | 11 | Today: date, week, stage, Minutka, Say, discovery, focus, breathe, experiment, tip of the day, habits today | ☑ | unit (tipOfDay), e2e, screenshot |
 | 12 | Say: notes, reply, evening draft → yes saves / fix opens Minutka | ☑ | cmp 12 |
-| 13 | Notes: by day, search, delete | ◐ | check search/delete |
+| 13 | Notes: by day, search, delete | ☑ | search + delete |
 | 14 | Minutka step 1 | ☑ | e2e flow, cmp 13 |
 | 15 | Minutka step 2, «+1 лист» | ☑ | e2e flow, screenshot |
 | 16 | Focus setup: task, 2–4 micro-steps, durations, sound, phone away, «Старт за 30 секунд» | ☑ | e2e (focus), screenshot |
@@ -35,19 +35,19 @@
 | 27 | Library: search, topics, cards with source; record format; TODO up to 24 | ☑ | 19 records in 10 topics + format fields; TODO: 5 records to 24 only with checked sources |
 | 28 | Growth: 5 stages, what's open, no loss | ☑ | unit (unlocks), cmp 24 |
 | 29 | Unlock by days with a gift screen; «показать всё» | ☑ | unit (giftFor), screenshot /unlocked |
-| 30 | Tree mission, counter from config (stub) | ☐ | |
+| 30 | Tree mission, counter from config (stub) | ☑ | NEXT_PUBLIC_TREES_URL; empty → «партнёров ищем» |
 | 31 | Me hub | ☑ | cmp 26 |
 | 32 | Appearance: themes, mode, plants/backgrounds by regularity | ☑ | e2e flow (theme), cmp 27 |
 | 33 | Habits: ≤5, ideas, N of 7, mark on Today | ☑ | screenshot Today |
 | 34 | Goals WOOP | ☑ | cmp 29 |
 | 35 | Mini-tests, trend, link with data | ☑ | unit (minitests), cmp 30 |
-| 36 | «Учиться вместе» link, «Побей мой результат» | ☐ | |
-| 37 | Settings incl. demo mode, about | ◐ | no demo mode, no «О проекте» |
-| 38 | Demo mode: 14 days, banner, one button off and erase | ☐ | only /dev/seed |
+| 36 | «Учиться вместе» link, «Побей мой результат» | ☑ | share links in Focus and Mini-tests, prefill from URL |
+| 37 | Settings incl. demo mode, about | ☑ | demo mode, «О проекте» with team |
+| 38 | Demo mode: 14 days, banner, one button off and erase | ☑ | e2e (own DB, banner, exit erases it, real data kept) |
 | 39 | Privacy | ☑ | cmp 32 |
-| 40 | AI proxy: chain, no-AI, ID check, «Ответ AI», model log | ◐ | no model log |
+| 40 | AI proxy: chain, no-AI, ID check, «Ответ AI», model log | ☑ | unit (proxy log line without text) |
 | 41 | Crisis rules on device; low scores → help card | ☑ | unit (crisis, ai) |
-| 42 | PWA: install, offline, update without data loss | ◐ | verify offline in e2e |
+| 42 | PWA: install, offline, update without data loss | ☑ | e2e pwa (offline reload); data in IndexedDB survives SW updates |
 
 ## Screens (cmp = compare.mjs light; dark where a mockup exists)
 
@@ -74,14 +74,14 @@
 | 18 Week | ☑ | |
 | 19 Stats | ☑ | |
 | 20 Library | ☑ | |
-| 21 Focus | ◐ | micro-steps; dark ☑ |
+| 21 Focus | ☑ | dark ☑ |
 | 22 Focus run | ☑ | |
 | 23 Breathe | ☑ | |
-| 24 Growth | ◐ | tree mission |
+| 24 Growth | ☑ | |
 | 25 Bad day | ☑ | |
 | 26 Me | ☑ | dark ☑ |
 | 27 Theme | ☑ | |
 | 28 Habits | ☑ | |
 | 29 Goals | ☑ | |
-| 30 Tests | ◐ | share link |
-| 31 Settings | ◐ | demo, about |
+| 30 Tests | ☑ | |
+| 31 Settings | ☑ | |
