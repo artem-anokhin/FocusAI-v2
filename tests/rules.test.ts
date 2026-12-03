@@ -44,3 +44,13 @@ test("week summary counts marked days out of 7", () => {
   expect(w.count).toBe(2);
   expect(w.type.name).toBe("Ночная сова");
 });
+
+import { giftFor } from "@/lib/unlocks";
+import { tipOfDay } from "@/lib/library";
+test("gift only on unlock days, tip stable within a day", () => {
+  expect(giftFor(7)).toContain("discoveries");
+  expect(giftFor(8)).toEqual([]);
+  expect(giftFor(1)).toEqual([]);
+  expect(tipOfDay(new Date(2026, 0, 5, 9)).id).toBe(tipOfDay(new Date(2026, 0, 5, 22)).id);
+  expect(tipOfDay(new Date(2026, 0, 5)).id).not.toBe(tipOfDay(new Date(2026, 0, 6)).id);
+});

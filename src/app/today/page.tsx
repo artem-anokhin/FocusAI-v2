@@ -1,7 +1,11 @@
 "use client";
 import Link from "next/link";
-import { Mic } from "lucide-react";
-import { Card, Orb, Screen } from "@/components/ui";
+import { Circle, Lightbulb, Mic, Play } from "lucide-react";
+import { Card, DrawCheck, Orb, Screen } from "@/components/ui";
+import { db, useLive, write } from "@/lib/db";
+import { tipOfDay } from "@/lib/library";
+import { getActiveFocus } from "@/lib/focus";
+import { haptic } from "@/lib/haptics";
 import { useActiveExperiment, useAppData } from "@/lib/hooks";
 import { dayKey, lastDays, longDate, WEEKDAYS } from "@/lib/dates";
 import { stageFor } from "@/lib/unlocks";
@@ -16,6 +20,14 @@ export default function Today() {
   const disc = app.unlocked("discoveries") ? app.discoveries()[0] : undefined;
   const exDay = ex ? Math.min(7, Math.floor((today.getTime() - new Date(ex.startDate).getTime()) / 864e5) + 1) : 0;
   const exYes = ex ? Object.values(ex.days).filter(Boolean).length : 0;
+  const habits = useLive(() => db.habits.toArray())?.filter((h) => !h.archived) ?? [];
+  const paused = useLive(() => getActiveFocus());
+  const tip = tipOfDay(today);
+  const key = dayKey(today);
+  const toggleHabit = (id: number, log: string[]) => {
+    haptic();
+    void write(() => db.habits.update(id, { log: log.includes(key) ? log.filter((d) => d !== key) : [...log, key] }));
+  };
 
   return (
     <Screen tab="today">
@@ -66,6 +78,20 @@ export default function Today() {
           {doneToday ? "Поправить" : "Отметить"}
         </Link>
       </Card>
+
+      {paused && (
+        <Card href="/focus/run/?resume=1" tint={1} className="flex items-center gap-3">
+          <span className="ib flex-none" style={{ background: "var(--chip-on-bg)", color: "var(--chip-on-ink)" }} aria-hidden>
+            <Play size={18} />
+          </span>
+          <div className="flex-1">
+            <h3>Вернуться к прерванной задаче</h3>
+            <p>
+              {paused.task || "Тихий заход"} · осталось {Math.ceil(paused.leftSec / 60)} мин
+            </p>
+          </div>
+        </Card>
+      )}
 
       <Link href="/say/" className="card flex items-center gap-2.5" style={{ borderRadius: 999, padding: "8px 8px 8px 10px", color: "var(--muted-2)" }}>
         <Orb size={34} />
@@ -118,6 +144,44 @@ export default function Today() {
           </div>
         </Card>
       ) : null}
+
+      {app.consent && app.unlocked("habits") && habits.length > 0 && (
+        <section className="card" aria-labelledby="habits-today">
+          <div className="flex items-center justify-between">
+            <h3 id="habits-today">Привычки на сегодня</h3>
+            <Link href="/me/habits/" className="note inline-flex min-h-11 items-center underline">
+              все
+            </Link>
+          </div>
+          <div className="mt-1.5 flex flex-col gap-1.5">
+            {habits.map((h) => {
+              const on = h.log.includes(key);
+              return (
+                <button key={h.id} type="button" role="checkbox" aria-checked={on} className="chip justify-start gap-2" style={on ? { background: "var(--good)", color: "#0f2d1d" } : undefined} onClick={() => toggleHabit(h.id!, h.log)}>
+                  {on ? <DrawCheck /> : <Circle size={16} aria-hidden />} {h.title}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      <Card tint={3}>
+        <div className="flex items-center gap-2">
+          <Lightbulb size={16} aria-hidden className="text-eyebrow" />
+          <p className="eyebrow m-0">Совет дня</p>
+        </div>
+        <h3 className="mt-1.5">{tip.title}</h3>
+        <p>{tip.tryThis ?? tip.summary}</p>
+        <p className="mt-1.5 text-[11px]">
+          {tip.sources[0] && (
+            <a href={tip.sources[0].url} target="_blank" rel="noreferrer" className="underline">
+              {tip.sources[0].name}
+            </a>
+          )}{" "}
+          · Общий совет. Не является медицинской консультацией.
+        </p>
+      </Card>
 
       {app.unlocked("badDay") && (
         <Link href="/bad-day/" className="note underline">

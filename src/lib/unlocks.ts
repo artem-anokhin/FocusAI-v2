@@ -65,3 +65,10 @@ export const STAGES = [
 ] as const;
 export const stageFor = (days: number) => [...STAGES].reverse().find((s) => Math.max(days, 1) >= s.day)!;
 export const featuresOn = (day: number) => (Object.keys(UNLOCK_DAY) as Feature[]).filter((f) => UNLOCK_DAY[f] === day);
+
+export const FEATURE_HREF: Record<Feature, string> = {
+  minutka: "/minutka/", plan: "/today/", focus: "/focus/", breathe: "/breathe/", tests: "/me/tests/", stats: "/insights/stats/",
+  discoveries: "/insights/", experiment: "/experiment/", habits: "/me/habits/", goals: "/me/goals/", badDay: "/bad-day/", chapter: "/insights/chapter/",
+};
+/** Features that open exactly on this day (day 1 is the start, no gift). */
+export const giftFor = (days: number) => (days > 1 ? featuresOn(days) : []);

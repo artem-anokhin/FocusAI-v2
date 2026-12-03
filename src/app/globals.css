@@ -380,3 +380,35 @@ a.chip {
     box-shadow: 0 0 0 1px var(--line), 0 24px 70px rgba(20, 40, 90, 0.18);
   }
 }
+
+/* «+1 лист» celebration */
+.celebrate {
+  background: color-mix(in srgb, var(--bg-solid) 88%, transparent);
+  backdrop-filter: blur(6px);
+  animation: fade var(--dur-2) var(--ease-out);
+}
+.cel-jump { animation: jump 700ms var(--ease-spring) 80ms backwards; }
+.cel-leaf { animation: leaf-fly 700ms var(--ease-in-out) 250ms both; }
+.cel-fill { stroke-dashoffset: var(--to); animation: fill-ring 500ms var(--ease-out) 700ms backwards; }
+.cel-text { animation: pop var(--dur-3) var(--ease-spring) 150ms backwards; }
+@keyframes jump {
+  0% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-26px) scale(1.06, 0.95); }
+  60% { transform: translateY(0) scale(0.96, 1.05); }
+  100% { transform: none; }
+}
+@keyframes leaf-fly {
+  from { opacity: 0; transform: translate(0, 10px) rotate(-20deg) scale(0.6); }
+  25% { opacity: 1; transform: translate(14px, -30px) rotate(10deg) scale(1.1); }
+  to { opacity: 0; transform: translate(0, -150px) rotate(40deg) scale(0.5); }
+}
+@keyframes fill-ring {
+  from { stroke-dashoffset: var(--from); }
+}
+
+/* Gift: the bud opens */
+.bud .petal { transform-origin: 0 0; transform-box: view-box; animation: petal 600ms var(--ease-spring) backwards; }
+.bud-core { animation: pop 400ms var(--ease-spring) 60ms backwards; }
+.bud-glow { transform-box: view-box; transform-origin: 0 0; animation: glow 2.4s var(--ease-in-out) 600ms infinite alternate; }
+@keyframes petal { from { transform: scale(0.2, 0.35); opacity: 0; } }
+@keyframes glow { to { transform: scale(1.08); opacity: 0.7; } }

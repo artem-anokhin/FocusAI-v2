@@ -30,7 +30,10 @@ export type Habit = { id?: number; title: string; createdAt: number; log: string
 export type Goal = { id?: number; wish: string; outcome: string; obstacle: string; plan: string; steps?: { text: string; done: boolean }[]; createdAt: number; done?: boolean };
 export type TestKind = "reaction" | "stroop" | "sequence";
 export type TestResult = { id?: number; kind: TestKind; at: number; score: number };
-export type FocusSession = { id?: number; at: number; minutes: number; done: boolean };
+export type Flow = { focus?: number; interest?: number; difficulty?: number };
+export type FocusSession = { id?: number; at: number; minutes: number; done: boolean; flow?: Flow };
+/** An unfinished quiet-focus session, so it can be resumed from Today. */
+export type ActiveFocus = { task: string; steps: string[]; min: number; amb: string; aside: boolean; leftSec: number; at: number };
 
 export type Profile = {
   name?: string;

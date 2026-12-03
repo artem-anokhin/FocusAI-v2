@@ -12,3 +12,4 @@ ai-proxy/.env
 shots-before/
 sheet-tmp.mjs
 compare/
+st-tmp.mjs

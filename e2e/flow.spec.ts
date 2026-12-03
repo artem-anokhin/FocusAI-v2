@@ -51,3 +51,19 @@ test("onboarding → Minutka → discovery → theme", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "c");
   await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
 });
+
+test("quiet focus: 30-second start, pause, resume from Today, flow questions", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/focus/");
+  await page.getByLabel("Что делаешь?").fill("Конспект");
+  await page.getByRole("link", { name: "Начать · 25 минут" }).click();
+  await page.waitForTimeout(1500);
+  await page.getByRole("button", { name: "Пауза" }).click();
+  await page.waitForTimeout(300);
+  await page.goto("/today/");
+  await page.getByRole("link", { name: /Вернуться к прерванной задаче/ }).click();
+  await expect(page.getByRole("heading", { name: "Конспект" })).toBeVisible();
+  await page.getByRole("button", { name: "Завершить" }).click();
+  await expect(page).toHaveURL(/\/today\/$/);
+  await expect(page.getByRole("link", { name: /Вернуться к прерванной задаче/ })).toHaveCount(0);
+});

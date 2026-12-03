@@ -17,3 +17,4 @@
 - Settings → "Сейчас я" offers two options to fit one row, as in the mockup.
 - The blue card (Minutka, selected day) keeps the mockup gradient; its text is large bold, so it is checked at 3:1.
 - Motion uses only transform/opacity; the one exception is the SVG stroke "draw" (check mark, radar outline), which is cheap and off with reduced motion. Screen changes animate content in (rise + fade) instead of View Transitions, so it works in every browser.
+- Focus «Старт за 30 секунд» runs a 30-second session first, then offers the full one. A paused session is kept (after consent) for 12 hours and offered on Today.

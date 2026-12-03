@@ -2,10 +2,10 @@ import { META_NORM, normCheckin, normExperiment, normFocus, normGoal, normHabit,
 import Dexie, { liveQuery, type Table } from "dexie";
 import { useEffect, useState } from "react";
 import { THEME_CACHE_KEY } from "./theme";
-import type { Checkin, Consent, Experiment, FocusSession, Goal, Habit, Note, Profile, Settings, StartMap, TestResult } from "./types";
+import type { ActiveFocus, Checkin, Consent, Experiment, FocusSession, Goal, Habit, Note, Profile, Settings, StartMap, TestResult } from "./types";
 import { DEFAULT_SETTINGS } from "./types";
 
-type Meta = { key: "profile"; value: Profile } | { key: "consent"; value: Consent } | { key: "settings"; value: Settings } | { key: "startMap"; value: StartMap };
+type Meta = { key: "profile"; value: Profile } | { key: "consent"; value: Consent } | { key: "settings"; value: Settings } | { key: "startMap"; value: StartMap } | { key: "activeFocus"; value: ActiveFocus };
 type MetaKey = Meta["key"];
 type MetaValue<K extends MetaKey> = Extract<Meta, { key: K }>["value"];
 
@@ -71,7 +71,14 @@ export async function giveConsent(c: Omit<Consent, "at">) {
 
 export const setMeta = <K extends MetaKey>(key: K, value: MetaValue<K>) => write(() => db.meta.put({ key, value } as Meta));
 
-export async function saveSettings(patch: Partial<Settings>) {
+/** Saves run one after another, so quick taps never overwrite each other. */
+let settingsQueue: Promise<unknown> = Promise.resolve();
+export function saveSettings(patch: Partial<Settings>): Promise<Settings> {
+  const run = settingsQueue.then(() => saveSettingsNow(patch));
+  settingsQueue = run.catch(() => {});
+  return run;
+}
+async function saveSettingsNow(patch: Partial<Settings>) {
   const cur = (await getMeta("settings")) ?? DEFAULT_SETTINGS;
   const next = { ...cur, ...patch };
   await setMeta("settings", next);

@@ -82,7 +82,9 @@ export const normTest = (raw: unknown): TestResult => {
 
 export const normFocus = (raw: unknown): FocusSession => {
   const f = obj(raw);
-  return clean({ id: num(f.id), at: num(f.at) ?? 0, minutes: num(f.minutes) ?? 0, done: f.done === true });
+  const fl = obj(f.flow);
+  const flow = clean({ focus: num(fl.focus), interest: num(fl.interest), difficulty: num(fl.difficulty) });
+  return clean({ id: num(f.id), at: num(f.at) ?? 0, minutes: num(f.minutes) ?? 0, done: f.done === true, flow: Object.keys(flow).length ? flow : undefined });
 };
 
 export function normWheel(raw: unknown): Wheel {

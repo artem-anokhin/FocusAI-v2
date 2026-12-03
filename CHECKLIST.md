@@ -16,14 +16,14 @@
 | 8 | Map: radar, weak spot, 3 numbers; repeat in 30 days with overlay | ☑ | cmp 06/33 |
 | 9 | Main and next need + why; «не совсем» → wheel | ☑ | unit (needs), cmp 07 |
 | 10 | 3-step plan with sources, «общий совет», consent, help numbers | ☑ | e2e, cmp 08/10 |
-| 11 | Today: date, week, stage, Minutka, Say, discovery, focus, breathe, experiment, tip of the day, habits today | ◐ | no tip of the day, no habits |
+| 11 | Today: date, week, stage, Minutka, Say, discovery, focus, breathe, experiment, tip of the day, habits today | ☑ | unit (tipOfDay), e2e, screenshot |
 | 12 | Say: notes, reply, evening draft → yes saves / fix opens Minutka | ☑ | cmp 12 |
 | 13 | Notes: by day, search, delete | ◐ | check search/delete |
 | 14 | Minutka step 1 | ☑ | e2e flow, cmp 13 |
-| 15 | Minutka step 2, «+1 лист» | ◐ | no celebration |
-| 16 | Focus setup: task, 2–4 micro-steps, durations, sound, phone away, «Старт за 30 секунд» | ◐ | no micro-steps, no 30-second start |
-| 17 | Focus session: ring, pause, finish; resume on Today | ◐ | no resume |
-| 18 | After session: 3 flow questions 1–5 | ☐ | |
+| 15 | Minutka step 2, «+1 лист» | ☑ | e2e flow, screenshot |
+| 16 | Focus setup: task, 2–4 micro-steps, durations, sound, phone away, «Старт за 30 секунд» | ☑ | e2e (focus), screenshot |
+| 17 | Focus session: ring, pause, finish; resume on Today | ☑ | e2e (pause → resume → finish) |
+| 18 | After session: 3 flow questions 1–5 | ☑ | saved with the session; build + click crawl |
 | 19 | Breathe 4–6: 1/3/5 min, animation, hints, sound | ☑ | cmp 23 |
 | 20 | Experiment: 7 days yes/no, compare, confirmed → instruction | ☑ | unit (experiments), cmp 17 |
 | 21 | Bad day recipe | ☑ | cmp 25 |
@@ -34,11 +34,11 @@
 | 26 | Stats: 14/30 days charts, calendar → Minutka | ◐ | add 30 days |
 | 27 | Library: search, topics, cards with source; record format; TODO up to 24 | ◐ | add sample/limits fields and TODOs |
 | 28 | Growth: 5 stages, what's open, no loss | ☑ | unit (unlocks), cmp 24 |
-| 29 | Unlock by days with a gift screen; «показать всё» | ◐ | no gift screen |
+| 29 | Unlock by days with a gift screen; «показать всё» | ☑ | unit (giftFor), screenshot /unlocked |
 | 30 | Tree mission, counter from config (stub) | ☐ | |
 | 31 | Me hub | ☑ | cmp 26 |
 | 32 | Appearance: themes, mode, plants/backgrounds by regularity | ☑ | e2e flow (theme), cmp 27 |
-| 33 | Habits: ≤5, ideas, N of 7, mark on Today | ◐ | not on Today |
+| 33 | Habits: ≤5, ideas, N of 7, mark on Today | ☑ | screenshot Today |
 | 34 | Goals WOOP | ☑ | cmp 29 |
 | 35 | Mini-tests, trend, link with data | ☑ | unit (minitests), cmp 30 |
 | 36 | «Учиться вместе» link, «Побей мой результат» | ☐ | |

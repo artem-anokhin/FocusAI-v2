@@ -6,6 +6,9 @@ import { db, hasConsent, saveCheckin } from "@/lib/db";
 import { dayKey } from "@/lib/dates";
 import { BEDTIMES, DEFAULT_TAGS, STATES, type Checkin, type Delta } from "@/lib/types";
 import { SPHERES, type SphereId } from "@/lib/spheres";
+import { Celebrate } from "@/components/Celebrate";
+import { useAppData } from "@/lib/hooks";
+import { giftFor } from "@/lib/unlocks";
 
 type Opt<T> = { v: T; l: string }[];
 const DELTA: Opt<Delta> = [
@@ -68,6 +71,8 @@ function summary(id: SphereId, c: Checkin): string {
 
 export default function Minutka() {
   const router = useRouter();
+  const app = useAppData();
+  const [celebrate, setCelebrate] = useState<number | null>(null);
   const [step, setStep] = useState(1);
   const [c, setC] = useState<Checkin>(empty);
   const [open, setOpen] = useState<SphereId | null>(null);
@@ -90,11 +95,19 @@ export default function Minutka() {
       setError("Хранение выключено — отметка не сохранится. Включи его в «Настройки и данные».");
       return;
     }
+    const isNew = !app.checkins.some((x) => x.date === date);
     await saveCheckin({ ...c, date, savedAt: Date.now() });
-    router.push(date === dayKey() ? "/today/" : "/insights/stats/");
+    if (isNew) setCelebrate(app.days + 1);
+    else router.push(date === dayKey() ? "/today/" : "/insights/stats/");
+  };
+  const afterCelebrate = () => {
+    const d = celebrate ?? 0;
+    router.push(giftFor(d).length && !app.settings.showAll ? `/unlocked/?day=${d}` : date === dayKey() ? "/today/" : "/insights/stats/");
   };
   const toggleTag = (t: string) => set({ tags: c.tags.includes(t) ? c.tags.filter((x) => x !== t) : [...c.tags, t] });
   const tags = [...DEFAULT_TAGS.slice(0, 4), ...c.tags.filter((t) => !DEFAULT_TAGS.slice(0, 4).includes(t as (typeof DEFAULT_TAGS)[number]))];
+
+  if (celebrate) return <Celebrate days={celebrate} onDone={afterCelebrate} />;
 
   if (step === 2)
     return (

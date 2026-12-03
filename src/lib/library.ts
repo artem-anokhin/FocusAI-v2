@@ -332,3 +332,10 @@ export function searchCards(q: string) {
   if (!s) return CARDS;
   return CARDS.filter((c) => [c.title, c.summary, c.topic, ...c.body].some((t) => t.toLowerCase().includes(s)));
 }
+
+/** Tip of the day: a different knowledge card every day, the same all day. */
+export function tipOfDay(date = new Date()) {
+  const start = new Date(date.getFullYear(), 0, 0).getTime();
+  const day = Math.floor((date.getTime() - start) / 864e5) + date.getFullYear() * 366;
+  return CARDS[day % CARDS.length]!;
+}
