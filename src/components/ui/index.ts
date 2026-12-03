@@ -10,3 +10,4 @@ export * from "./Radar";
 export * from "./TabBar";
 export * from "./InsightsTabs";
 export * from "./Range";
+export { DrawCheck } from "./DrawCheck";

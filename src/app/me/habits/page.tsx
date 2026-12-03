@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
-import { Check, Circle, Plus, X } from "lucide-react";
-import { Button, Card, Chip, Screen, TopBar } from "@/components/ui";
+import { Circle, Plus, X } from "lucide-react";
+import { Button, Card, Chip, DrawCheck, Screen, TopBar } from "@/components/ui";
+import { haptic } from "@/lib/haptics";
 import { Locked } from "@/components/Locked";
 import { useAppData } from "@/lib/hooks";
 import { db, useLive, write } from "@/lib/db";
@@ -18,7 +19,10 @@ export default function Habits() {
   const today = dayKey();
   const week = lastDays(7).map((d) => dayKey(d));
   const add = (t: string) => t.trim() && habits.length < MAX && write(() => db.habits.add({ title: t.trim(), createdAt: Date.now(), log: [] }));
-  const toggle = (id: number, log: string[]) => write(() => db.habits.update(id, { log: log.includes(today) ? log.filter((d) => d !== today) : [...log, today] }));
+  const toggle = (id: number, log: string[]) => {
+    haptic();
+    return write(() => db.habits.update(id, { log: log.includes(today) ? log.filter((d) => d !== today) : [...log, today] }));
+  };
 
   return (
     <Screen gap={10}>
@@ -91,7 +95,7 @@ export default function Habits() {
                   const on = h.log.includes(today);
                   return (
                     <button key={h.id} type="button" role="checkbox" aria-checked={on} className="chip justify-start gap-2" style={on ? { background: "var(--good)", color: "#0f2d1d" } : undefined} onClick={() => toggle(h.id!, h.log)}>
-                      {on ? <Check size={16} aria-hidden /> : <Circle size={16} aria-hidden />} {h.title}
+                      {on ? <DrawCheck size={16} /> : <Circle size={16} aria-hidden />} {h.title}
                     </button>
                   );
                 })}

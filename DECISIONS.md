@@ -16,3 +16,4 @@
 - The AI client strips the name and checks crisis words before any request; it ignores answers whose cardId isn't in the knowledge base.
 - Settings → "Сейчас я" offers two options to fit one row, as in the mockup.
 - The blue card (Minutka, selected day) keeps the mockup gradient; its text is large bold, so it is checked at 3:1.
+- Motion uses only transform/opacity; the one exception is the SVG stroke "draw" (check mark, radar outline), which is cheap and off with reduced motion. Screen changes animate content in (rise + fade) instead of View Transitions, so it works in every browser.

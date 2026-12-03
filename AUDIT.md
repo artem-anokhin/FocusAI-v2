@@ -2,7 +2,7 @@
 
 Ordered by importance. [ ] = open, [x] = fixed.
 
-1. [ ] No motion anywhere: buttons, chips, tabs and screen changes snap instantly, so the app feels static and "generated".
+1. [x] No motion anywhere: buttons, chips, tabs and screen changes snap instantly, so the app feels static and "generated".
 2. [ ] Sphere icons are empty tinted squares (Question 09, Wheel 04, Minutka 7 spheres, Needs): they read as placeholders.
 3. [ ] The background turns flat after the top 40%: Experiment, Focus, Theme, Settings and Breathe have large empty pastel areas with no depth or decor.
 4. [ ] Finishing Minutka has no moment of joy: "+1 лист" is only a line of text.
