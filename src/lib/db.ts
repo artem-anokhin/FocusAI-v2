@@ -66,7 +66,7 @@ export async function saveSettings(patch: Partial<Settings>) {
   return next;
 }
 
-export const saveCheckin = (c: Checkin) => write(() => db.checkins.put(c));
+export const saveCheckin = (c: Checkin) => write(() => db.checkins.put({ ...c, tags: c.tags ?? [] }));
 export const addNote = (n: Note) => write(() => db.notes.add(n));
 
 const EXPORT_VERSION = 1;

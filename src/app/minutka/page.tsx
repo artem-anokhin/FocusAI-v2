@@ -82,7 +82,7 @@ export default function Minutka() {
     if (q.get("step") === "2") setStep(2);
     const d = /^\d{4}-\d{2}-\d{2}$/.test(q.get("date") ?? "") && q.get("date")! <= dayKey() ? q.get("date")! : dayKey();
     setDate(d);
-    void db.checkins.get(d).then((x) => x && setC(x));
+    void db.checkins.get(d).then((x) => x && setC({ ...x, tags: x.tags ?? [] }));
   }, []);
 
   const save = async () => {

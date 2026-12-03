@@ -40,14 +40,14 @@ export function spearman(x: readonly number[], y: readonly number[]): number | n
 }
 
 type Metric = { id: string; label: string; get: (c: Checkin) => number | undefined; group: string; verb?: string };
-const tag = (t: string) => (c: Checkin) => (c.tags.includes(t) ? 1 : 0);
+const tag = (t: string) => (c: Checkin) => ((c.tags ?? []).includes(t) ? 1 : 0);
 
 export const FACTORS: Metric[] = [
   { id: "sleep", label: "Сон 7+ часов", get: (c) => (c.sleepHours == null ? undefined : c.sleepHours >= 7 ? 1 : 0), group: "Сон" },
   { id: "bedtime", label: "Раннее засыпание", get: (c) => (c.bedtime == null ? undefined : 3 - c.bedtime), group: "Сон", verb: "связано" },
   { id: "coffee", label: "Кофе после 18:00", get: tag("#кофе после 18"), group: "Кофеин" },
   { id: "cups", label: "Больше чашек кофе", get: (c) => c.coffee, group: "Кофеин", verb: "связано" },
-  { id: "walk", label: "Дни с прогулкой", get: (c) => (c.moved == null ? (c.tags.includes("#прогулка") ? 1 : undefined) : c.moved || c.tags.includes("#прогулка") ? 1 : 0), group: "Настроение", verb: "связаны" },
+  { id: "walk", label: "Дни с прогулкой", get: (c) => (c.moved == null ? ((c.tags ?? []).includes("#прогулка") ? 1 : undefined) : c.moved || (c.tags ?? []).includes("#прогулка") ? 1 : 0), group: "Настроение", verb: "связаны" },
   { id: "sport", label: "Спорт", get: tag("#спорт"), group: "Настроение" },
   { id: "rest", label: "Больше отдыха", get: (c) => c.rest, group: "Отдых", verb: "связано" },
   { id: "study", label: "Высокая учебная нагрузка", get: (c) => c.studyLoad, group: "Учёба", verb: "связана" },

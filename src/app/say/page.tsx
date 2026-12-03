@@ -62,7 +62,7 @@ export default function Say() {
     if (!draft) return;
     if (await hasConsent()) {
       const cur = (await db.checkins.get(dayKey())) ?? { date: dayKey(), tags: [], savedAt: 0 };
-      await saveCheckin({ ...cur, ...draft.patch, tags: [...new Set([...cur.tags, ...(draft.patch.tags ?? [])])], savedAt: Date.now() });
+      await saveCheckin({ ...cur, ...draft.patch, tags: [...new Set([...(cur.tags ?? []), ...(draft.patch.tags ?? [])])], savedAt: Date.now() });
     }
     setDraftDone(true);
     setDraft(null);

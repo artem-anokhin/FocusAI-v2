@@ -98,3 +98,9 @@ test("local story parser takes only clear facts", () => {
   expect(p.storyWheel.activity).toBe(3);
   expect(p.ai).toBe(false);
 });
+
+import { findDiscoveries as fd } from "@/lib/discoveries";
+test("discoveries tolerate check-ins without tags", () => {
+  const rows = Array.from({ length: 10 }, (_, i) => ({ date: `2026-11-${String(i + 10)}`, savedAt: 0, sleepHours: i % 2 ? 8 : 5, energy: (i % 2 ? 1 : -1) as -1 | 1 })) as unknown as Parameters<typeof fd>[0];
+  expect(() => fd(rows)).not.toThrow();
+});
