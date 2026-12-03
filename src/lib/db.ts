@@ -1,3 +1,4 @@
+import { META_NORM, normCheckin, normExperiment, normFocus, normGoal, normHabit, normNote, normTest } from "./normalize";
 import Dexie, { liveQuery, type Table } from "dexie";
 import { useEffect, useState } from "react";
 import { THEME_CACHE_KEY } from "./theme";
@@ -29,6 +30,18 @@ class FocusDB extends Dexie {
       tests: "++id, kind, at",
       focus: "++id, at",
     });
+    // Old or imported records are brought to the current shape on every read.
+    const norms: [Table<never, never>, (v: unknown) => unknown][] = [
+      [this.checkins as never, normCheckin],
+      [this.notes as never, normNote],
+      [this.experiments as never, normExperiment],
+      [this.habits as never, normHabit],
+      [this.goals as never, normGoal],
+      [this.tests as never, normTest],
+      [this.focus as never, normFocus],
+    ];
+    for (const [table, fn] of norms) table.hook("reading", fn as never);
+    this.meta.hook("reading", (m) => (m && META_NORM[m.key] && m.value != null ? { ...m, value: META_NORM[m.key]!(m.value) } : m) as never);
   }
 }
 
