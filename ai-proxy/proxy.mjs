@@ -26,7 +26,9 @@ ${kbText(b.kb)}
     prompt: (b) => `${RULES}
 Задача: вечерний черновик дня по заметкам. Только то, что сказано явно.
 Верни JSON: {"patch": {"sleepHours"?: number, "bedtime"?: 0|1|2|3 (0 до 23, 1 23–00, 2 00–02, 3 после 2), "coffee"?: number, "energy"?: -1|0|1, "tension"?: -1|0|1, "moved"?: boolean},
-"chips": string[] (2–5 коротких пунктов, например «Сон ~5 ч»), "cardId": string}.
+"meals"?: number (раз поел), "water"?: number (стаканов), "chips": string[] (2–5 коротких пунктов, например «Сон ~5 ч»),
+"questions": [{"field": одно из sleepHours|bedtime|coffee|meals|water|energy|tension|moved, "text": короткий вопрос на «ты»}] (до 2, только о том, чего нет в заметках и в «Уже отмечено»), "cardId": string}.
+Уже отмечено: ${JSON.stringify(b.current ?? {}).slice(0, 400)}
 База знаний:
 ${kbText(b.kb)}
 Заметки: """${(Array.isArray(b.texts) ? b.texts : []).join("\n").slice(0, 4000)}"""`,
@@ -37,10 +39,19 @@ ${kbText(b.kb)}
 Поля patch: sleepHours (число часов), bedtime (0 до 23, 1 23–00, 2 00–02, 3 после 2), coffee (чашек), meals (раз), water (стаканов),
 energy и tension (-1 меньше, 0 так же, 1 больше, чем вчера; только если человек сравнил или это очевидно), moved (true/false).
 Уже отмечено: ${JSON.stringify(b.current ?? {}).slice(0, 400)}
-Если для чёткой отметки не хватает важного, верни до 2 коротких вопросов в questions: [{"field": одно из sleepHours|bedtime|coffee|energy|tension|moved, "text": вопрос на «ты»}].
+Если для чёткой отметки не хватает важного, верни до 2 коротких вопросов в questions: [{"field": одно из sleepHours|bedtime|coffee|meals|water|energy|tension|moved, "text": вопрос на «ты»}].
 Спрашивай только о полях, которых нет ни в тексте, ни в «Уже отмечено». Не спрашивай про настроение по шкалам, тесты и здоровье.
 Верни JSON: {"patch": {...}, "chips": string[] (до 5 коротких пунктов, например «Сон ~5 ч»), "questions": [...], "cardId": null}.
 Рассказ: """${String(b.text ?? "").slice(0, 2000)}"""`,
+  },
+  week: {
+    prompt: (b) => `${RULES}
+Задача: тёплый вывод недели в 2–3 предложениях. Используй ТОЛЬКО числа и факты из блока «Данные» ниже, ничего не добавляй и не пересчитывай.
+Говори «связано», а не «вызывает». Без оценок и вины, без серий («N из 7»). Совет — только если он прямо есть в базе знаний, тогда укажи id в cardId, иначе cardId: null.
+Верни JSON: {"text": string, "cardId": string|null}.
+База знаний:
+${kbText(b.kb)}
+Данные: ${JSON.stringify(b.stats ?? {}).slice(0, 1200)}`,
   },
   reply: {
     prompt: (b) => `${RULES}

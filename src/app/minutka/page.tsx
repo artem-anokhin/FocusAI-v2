@@ -6,7 +6,8 @@ import { Mic, Square } from "lucide-react";
 import { CrisisCard } from "@/components/CrisisCard";
 import { hasCrisisWording } from "@/lib/crisis";
 import { useSpeech } from "@/lib/speech";
-import { parseCheckin, type CheckinAsk, type CheckinParse } from "@/lib/ai";
+import { parseCheckin, type CheckinParse } from "@/lib/ai";
+import { AskPicks, type Answers } from "@/components/AskPicks";
 import { db, hasConsent, saveCheckin } from "@/lib/db";
 import { dayKey } from "@/lib/dates";
 import { BEDTIMES, DEFAULT_TAGS, STATES, type Checkin, type Delta } from "@/lib/types";
@@ -53,24 +54,11 @@ function Pick<T extends string | number | boolean>({ label, opts, value, onChang
   );
 }
 
-/** Answers for the AI follow-up questions: the same buttons as in the check-in, so the model never invents values. */
-const ASK_OPTS: Record<CheckinAsk["field"], Opt<number | boolean>> = {
-  sleepHours: [4, 5, 6, 7, 8, 9].map((v) => ({ v, l: v === 4 ? "≤4" : v === 9 ? "9+" : String(v) })),
-  bedtime: BEDTIMES.map((l, v) => ({ v, l })),
-  coffee: [0, 1, 2, 3, 4].map((v) => ({ v, l: v === 4 ? "4+" : String(v) })),
-  energy: DELTA,
-  tension: TENSION,
-  moved: [
-    { v: true, l: "Да" },
-    { v: false, l: "Почти нет" },
-  ],
-};
-
 function TellInstead({ c, name, onApply }: { c: Checkin; name?: string; onApply: (p: Partial<Checkin>) => void }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<CheckinParse | null>(null);
-  const [answers, setAnswers] = useState<Partial<Record<CheckinAsk["field"], number | boolean>>>({});
+  const [answers, setAnswers] = useState<Answers>({});
   const [crisis, setCrisis] = useState(false);
   const [empty, setEmpty] = useState(false);
   const speech = useSpeech((t) => setText((x) => `${x}${x ? " " : ""}${t}`));
@@ -142,16 +130,7 @@ function TellInstead({ c, name, onApply }: { c: Checkin; name?: string; onApply:
               ))}
             </div>
           )}
-          {res.questions.map((q) => (
-            <div key={q.field} className="mt-3">
-              <p className="font-bold" style={{ color: "var(--ink-head)" }}>
-                {q.text}
-              </p>
-              <div className="mt-1.5">
-                <Pick label={q.text} opts={ASK_OPTS[q.field]} value={answers[q.field]} onChange={(v) => setAnswers((a) => ({ ...a, [q.field]: v }))} />
-              </div>
-            </div>
-          ))}
+          <AskPicks questions={res.questions} answers={answers} onChange={setAnswers} />
           <p className="kicker mt-2 text-[12px]">Ничего не сохранится, пока ты не нажмёшь «Сохранить» в конце. Всё можно поправить кнопками.</p>
           <div className="mt-2">
             <Button small onClick={apply}>

@@ -14,15 +14,15 @@ describe("with proxy", () => {
   test("AI answer with an unknown knowledge id is rejected → template", async () => {
     const { dayDraft } = await import("@/lib/ai");
     const f = vi.fn(async () => new Response(JSON.stringify({ patch: { coffee: 3 }, chips: ["Кофе ×3"], cardId: "made-up" })));
-    const d = await dayDraft(["выпил три кофе"], f as unknown as typeof fetch);
+    const d = await dayDraft(["выпил три кофе"], {}, f as unknown as typeof fetch);
     expect(d.ai).toBe(false);
   });
 
   test("valid AI answer is marked as AI and sanitized", async () => {
     const { dayDraft } = await import("@/lib/ai");
     const f = vi.fn(async () => new Response(JSON.stringify({ patch: { coffee: 3, energy: 7 }, chips: ["Кофе ×3"], cardId: "caffeine-timing" })));
-    const d = await dayDraft(["выпил три кофе"], f as unknown as typeof fetch);
-    expect(d).toEqual({ patch: { coffee: 3 }, chips: ["Кофе ×3"], ai: true });
+    const d = await dayDraft(["выпил три кофе"], {}, f as unknown as typeof fetch);
+    expect(d).toEqual({ patch: { coffee: 3 }, chips: ["Кофе ×3"], ai: true, questions: [] });
   });
 
   test("crisis words never reach the network", async () => {
@@ -44,5 +44,23 @@ describe("with proxy", () => {
     expect(p.items[0]!.value).toBe("Артём · 2 курс");
     expect(p.storyWheel.sleep).toBe(10);
     expect(p.questions).toHaveLength(2);
+  });
+});
+
+describe("follow-up questions", () => {
+  beforeEach(() => vi.stubEnv("NEXT_PUBLIC_AI_PROXY_URL", "http://proxy"));
+  afterEach(() => vi.unstubAllEnvs());
+
+  test("keeps at most two questions, only for known empty fields", async () => {
+    const { dayDraft } = await import("@/lib/ai");
+    const q = [
+      { field: "meals", text: "Сколько раз ел?" },
+      { field: "coffee", text: "Сколько кофе?" },
+      { field: "sleepHours", text: "Сколько спал?" },
+      { field: "wheel", text: "Чужое поле" },
+    ];
+    const f = vi.fn(async () => new Response(JSON.stringify({ patch: { coffee: 3 }, chips: ["Кофе ×3"], questions: q, cardId: "caffeine-timing" })));
+    const d = await dayDraft(["выпил три кофе"], {}, f as unknown as typeof fetch);
+    expect(d.questions?.map((x) => x.field)).toEqual(["meals", "sleepHours"]);
   });
 });

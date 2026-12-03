@@ -1,7 +1,9 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { Play } from "lucide-react";
-import { Card, CountUp, InsightsTabs, Screen } from "@/components/ui";
+import { AiBadge, Button, Card, CountUp, InsightsTabs, Screen } from "@/components/ui";
+import { aiEnabled, weekNarrative } from "@/lib/ai";
 import { WeekStories } from "@/components/WeekStories";
 import { useAppData } from "@/lib/hooks";
 import { db, useLive } from "@/lib/db";
@@ -16,6 +18,13 @@ export default function Week() {
   const start = app.startMap;
   const [stories, setStories] = useState(false);
   const disc = app.unlocked("discoveries") ? app.discoveries()[0] : undefined;
+  const [wk, setWk] = useState<{ text: string; cardId?: string } | "busy" | "none" | null>(null);
+  const writeWeek = async () => {
+    setWk("busy");
+    const sleep = w.sleepAvg != null ? hoursText(Math.round(w.sleepAvg * 6) / 6) : undefined;
+    const r = await weekNarrative({ dniSOtmetkoy: w.count, spalVSrednem: sleep, tihihZahodov: w.focusCount || undefined, tihihMinut: w.focusMinutes || undefined, luchshiyDen: w.bestDay ?? undefined, tipNedeli: `${w.type.name}: ${w.type.text}`, otkrytie: disc ? `${disc.text} (${disc.days} дн.)` : undefined });
+    setWk(r ?? "none");
+  };
   const startSleep = app.profile?.facts.find((f) => f.startsWith("Сон"))?.split(": ")[1];
   return (
     <Screen tab="insights" loading={!app.ready} gap={10}>
@@ -42,6 +51,40 @@ export default function Week() {
           </Card>
         ))}
       </div>
+      {w.count >= 2 && aiEnabled() && (
+        <Card>
+          <div className="flex items-center justify-between gap-2">
+            <h2>Вывод недели</h2>
+            {typeof wk === "object" && wk && <AiBadge />}
+          </div>
+          {typeof wk === "object" && wk ? (
+            <>
+              <p className="mt-1.5" style={{ color: "var(--ink)" }}>{wk.text}</p>
+              <p className="mt-1.5" style={{ fontSize: 11 }}>
+                {wk.cardId && (
+                  <>
+                    <Link href={`/insights/library/?card=${wk.cardId}`} className="underline">
+                      Источник: база знаний
+                    </Link>{" "}
+                    ·{" "}
+                  </>
+                )}
+                не является медицинской консультацией
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="mt-1">Короткий вывод по числам этой недели. Уходят только числа, без твоих текстов.</p>
+              {wk === "none" && <p className="note mt-2" role="status">Сейчас не получилось. Попробуй ещё раз чуть позже.</p>}
+              <div className="mt-2.5">
+                <Button small onClick={writeWeek} disabled={wk === "busy"}>
+                  {wk === "busy" ? "Пишу…" : "Написать вывод"}
+                </Button>
+              </div>
+            </>
+          )}
+        </Card>
+      )}
       {start && (
         <Card tint={2}>
           <h2>Старт → сейчас</h2>

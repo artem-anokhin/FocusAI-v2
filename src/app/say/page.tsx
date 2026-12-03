@@ -8,10 +8,11 @@ import { addNote, db, hasConsent, saveCheckin, useLive, write } from "@/lib/db";
 import { hasCrisisWording } from "@/lib/crisis";
 import { hintFor, type DayDraft } from "@/lib/dayDraft";
 import { dayDraft, replyTo } from "@/lib/ai";
+import { AskPicks, type Answers } from "@/components/AskPicks";
 import { dayKey, fromKey } from "@/lib/dates";
 import { useSpeech } from "@/lib/speech";
 import { useAppData } from "@/lib/hooks";
-import type { Note, Reply } from "@/lib/types";
+import type { Checkin, Note, Reply } from "@/lib/types";
 
 const time = (at: number) => new Date(at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
 const startOfToday = () => fromKey(dayKey()).getTime();
@@ -26,6 +27,7 @@ export default function Say() {
   const [draft, setDraft] = useState<DayDraft | null>(null);
   const [draftDone, setDraftDone] = useState(false);
   const [draftAt, setDraftAt] = useState(0);
+  const [answers, setAnswers] = useState<Answers>({});
   const end = useRef<HTMLDivElement>(null);
   const speech = useSpeech((t) => setText((x) => `${x}${x ? " " : ""}${t}`));
   const notes = [...(saved ?? []), ...local];
@@ -40,9 +42,10 @@ export default function Say() {
     if (texts.length < 2 || draftDone) return;
     let alive = true;
     const t = setTimeout(() => {
-      void dayDraft(texts).then((d) => {
+      void dayDraft(texts, app.checkins.find((x) => x.date === dayKey()) ?? {}).then((d) => {
         if (!alive) return;
-        setDraft(d.chips.length ? d : null);
+        setDraft(d.chips.length || d.questions?.length ? d : null);
+        setAnswers({});
         setDraftAt(Date.now());
       });
     }, 3000);
@@ -73,7 +76,7 @@ export default function Say() {
     if (!draft) return;
     if (await hasConsent()) {
       const cur = (await db.checkins.get(dayKey())) ?? { date: dayKey(), tags: [], savedAt: 0 };
-      await saveCheckin({ ...cur, ...draft.patch, tags: [...new Set([...(cur.tags ?? []), ...(draft.patch.tags ?? [])])], savedAt: Date.now() });
+      await saveCheckin({ ...cur, ...draft.patch, ...(answers as Partial<Checkin>), tags: [...new Set([...(cur.tags ?? []), ...(draft.patch.tags ?? [])])], savedAt: Date.now() });
     }
     setDraftDone(true);
     setDraft(null);
@@ -125,7 +128,8 @@ export default function Say() {
           <p className="my-3 font-bold" style={{ color: "var(--ink-head)" }}>
             Верно?
           </p>
-          <div className="grid grid-cols-2 gap-2">
+          {draft.questions && draft.questions.length > 0 && <AskPicks questions={draft.questions} answers={answers} onChange={setAnswers} />}
+          <div className="mt-3 grid grid-cols-2 gap-2">
             <button type="button" className="btn small" onClick={confirm}>
               Да, сохранить
             </button>

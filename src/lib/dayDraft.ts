@@ -1,6 +1,8 @@
 import type { Checkin, Delta } from "./types";
 
-export type DayDraft = { patch: Partial<Checkin>; chips: string[]; ai: boolean };
+export const ASKABLE = ["sleepHours", "bedtime", "coffee", "meals", "water", "energy", "tension", "moved"] as const;
+export type CheckinAsk = { field: (typeof ASKABLE)[number]; text: string };
+export type DayDraft = { patch: Partial<Checkin>; chips: string[]; ai: boolean; questions?: CheckinAsk[] };
 
 const NUM: Record<string, number> = { один: 1, одну: 1, одна: 1, два: 2, две: 2, три: 3, четыре: 4, пять: 5, шесть: 6, семь: 7, восемь: 8, девять: 9 };
 const num = (s: string) => NUM[s] ?? Number(s);

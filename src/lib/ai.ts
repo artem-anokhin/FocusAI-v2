@@ -1,7 +1,8 @@
 import { parseStoryLocal, type ParsedStory } from "./parseStory";
-import { dayDraftLocal, type DayDraft } from "./dayDraft";
+import { ASKABLE, dayDraftLocal, type CheckinAsk, type DayDraft } from "./dayDraft";
 import { hasCrisisWording } from "./crisis";
 import { hintFor } from "./dayDraft";
+export type { CheckinAsk };
 import type { Reply } from "./types";
 import { CARDS, cardExists, type KnowledgeCard } from "./library";
 import type { Discovery } from "./discoveries";
@@ -67,14 +68,16 @@ export async function parseStory(text: string, fetchImpl?: typeof fetch): Promis
   };
 }
 
-type DraftAnswer = { patch?: Partial<Checkin>; chips?: string[]; cardId: string };
+type DraftAnswer = { patch?: Partial<Checkin>; chips?: string[]; questions?: { field?: string; text?: string }[]; cardId: string };
 
-export async function dayDraft(texts: string[], fetchImpl?: typeof fetch): Promise<DayDraft> {
+export async function dayDraft(texts: string[], current: Partial<Checkin> = {}, fetchImpl?: typeof fetch): Promise<DayDraft> {
   const local = dayDraftLocal(texts);
   if (texts.some(hasCrisisWording)) return { patch: {}, chips: [], ai: false };
-  const r = await post<DraftAnswer>("day-draft", { texts: texts.map((t) => anonymize(t)) }, fetchImpl);
+  const filled = Object.fromEntries(Object.entries(current).filter(([k, v]) => v !== undefined && !["date", "savedAt", "tags", "states"].includes(k)));
+  const r = await post<DraftAnswer>("day-draft", { texts: texts.map((t) => anonymize(t)), current: filled }, fetchImpl);
   if (!r?.chips?.length) return local;
-  return { patch: cleanPatch(r.patch), chips: r.chips.slice(0, 5).map((c) => str(c, 40)), ai: true };
+  const patch = cleanPatch(r.patch);
+  return { patch, chips: r.chips.slice(0, 5).map((c) => str(c, 40)), ai: true, questions: cleanQuestions(r.questions, patch, current) };
 }
 
 /** Only known fields with sane values pass; the model never writes anything else. */
@@ -95,8 +98,14 @@ function cleanPatch(p: Partial<Checkin> = {}): Partial<Checkin> {
   return patch;
 }
 
-export const ASKABLE = ["sleepHours", "bedtime", "coffee", "energy", "tension", "moved"] as const;
-export type CheckinAsk = { field: (typeof ASKABLE)[number]; text: string };
+/** Up to two follow-up questions, only about fields that are still empty. */
+function cleanQuestions(raw: { field?: string; text?: string }[] | undefined, patch: Partial<Checkin>, current: Partial<Checkin>): CheckinAsk[] {
+  return (raw ?? [])
+    .filter((q): q is CheckinAsk => ASKABLE.includes(q?.field as CheckinAsk["field"]) && !!str(q?.text, 140))
+    .filter((q) => patch[q.field] === undefined && current[q.field] === undefined)
+    .slice(0, 2)
+    .map((q) => ({ field: q.field, text: str(q.text, 140) }));
+}
 export type CheckinParse = { patch: Partial<Checkin>; chips: string[]; questions: CheckinAsk[]; ai: boolean };
 
 /** Free-form «tell me instead of buttons»: a draft patch plus up to two follow-up questions. Nothing is saved here. */
@@ -108,11 +117,7 @@ export async function parseCheckin(text: string, current: Partial<Checkin>, name
   const r = await post<{ patch?: Partial<Checkin>; chips?: string[]; questions?: { field?: string; text?: string }[] }>("checkin", { text: anonymize(text, name), current: filled }, fetchImpl, true);
   if (!r) return rule;
   const patch = cleanPatch(r.patch);
-  const questions = (r.questions ?? [])
-    .filter((q): q is { field: CheckinAsk["field"]; text: string } => ASKABLE.includes(q?.field as CheckinAsk["field"]) && !!str(q?.text, 140))
-    .filter((q) => patch[q.field] === undefined && current[q.field] === undefined)
-    .slice(0, 2)
-    .map((q) => ({ field: q.field, text: str(q.text, 140) }));
+  const questions = cleanQuestions(r.questions, patch, current);
   const chips = (r.chips ?? []).slice(0, 5).map((c) => str(c, 40)).filter(Boolean);
   if (!Object.keys(patch).length && !questions.length) return rule;
   return { patch, chips, questions, ai: true };
@@ -131,4 +136,12 @@ export async function replyTo(text: string, context: string[], name?: string, fe
   const r = await post<{ text: string; cardId?: string | null }>("reply", { text: anonymize(text, name), context: context.map((c) => anonymize(c, name)) }, fetchImpl, true);
   if (!r?.text) return rule;
   return { text: str(r.text, 400).replace(/\[имя\]/g, name ?? ""), cardId: r.cardId ?? undefined, ai: true };
+}
+
+export type WeekFacts = { dniSOtmetkoy: number; spalVSrednem?: string; dvigalsyaDney?: number; tihihZahodov?: number; tihihMinut?: number; luchshiyDen?: string; tipNedeli: string; otkrytie?: string };
+
+/** Warm weekly conclusion. Only numbers already computed by code are sent; no free text. */
+export async function weekNarrative(f: WeekFacts, fetchImpl?: typeof fetch): Promise<{ text: string; cardId?: string } | null> {
+  const r = await post<{ text?: string; cardId?: string | null }>("week", { stats: f }, fetchImpl, true);
+  return r?.text ? { text: str(r.text, 500), cardId: r.cardId ?? undefined } : null;
 }
