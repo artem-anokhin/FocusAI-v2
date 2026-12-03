@@ -24,7 +24,8 @@ export type Checkin = {
   savedAt: number;
 };
 
-export type Note = { id?: number; at: number; text: string; crisis?: boolean; aiDraft?: string };
+export type Reply = { text: string; cardId?: string; ai: boolean };
+export type Note = { id?: number; at: number; text: string; crisis?: boolean; aiDraft?: string; reply?: Reply };
 export type Experiment = { id?: number; title: string; question: string; discoveryId?: string; startDate: string; days: Record<string, boolean>; status: "active" | "done" | "stopped" };
 export type Habit = { id?: number; title: string; createdAt: number; log: string[]; archived?: boolean };
 export type Goal = { id?: number; wish: string; outcome: string; obstacle: string; plan: string; steps?: { text: string; done: boolean }[]; createdAt: number; done?: boolean };

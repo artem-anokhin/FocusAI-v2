@@ -31,6 +31,16 @@ ${kbText(b.kb)}
 ${kbText(b.kb)}
 Заметки: """${(Array.isArray(b.texts) ? b.texts : []).join("\n").slice(0, 4000)}"""`,
   },
+  reply: {
+    prompt: (b) => `${RULES}
+Задача: короткий тёплый отклик на мысль, которую человек записал в течение дня. 1–2 предложения, на «ты», без оценок и диагнозов.
+Можно просто поддержать или задать один мягкий вопрос. Совет давай только если он прямо есть в базе знаний — тогда укажи её id в cardId; если совета нет, cardId: null.
+Не обещай эффект на здоровье. Верни JSON: {"text": string, "cardId": string|null}.
+База знаний:
+${kbText(b.kb)}
+Ранее сегодня: """${(Array.isArray(b.context) ? b.context : []).slice(-4).join("\n").slice(0, 1500)}"""
+Мысль: """${String(b.text ?? "").slice(0, 1500)}"""`,
+  },
   explain: {
     prompt: (b) => `${RULES}
 Задача: объяснить открытие из личных данных (посчитано кодом, Спирмен). Это связь, а не причина. 2–3 предложения и один шаг, который можно попробовать.
@@ -93,9 +103,10 @@ export const logLine = (task, model, ms) => JSON.stringify({ at: new Date().toIS
 
 export function createHandler(env, fetchImpl = fetch, wait = sleep, log = console.log) {
   const models = String(env.GEMINI_MODELS || "gemini-3.5-flash-lite").split(",").map((s) => s.trim()).filter(Boolean);
-  const origin = env.ALLOWED_ORIGIN || "*";
-  const headers = { "content-type": "application/json", "access-control-allow-origin": origin, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type", vary: "origin" };
-  return async function handle(method, path, rawBody) {
+  const allowed = String(env.ALLOWED_ORIGIN || "*").split(",").map((s) => s.trim()).filter(Boolean);
+  return async function handle(method, path, rawBody, reqOrigin = "") {
+    const origin = allowed.includes("*") ? "*" : allowed.includes(reqOrigin) ? reqOrigin : allowed[0];
+    const headers = { "content-type": "application/json", "access-control-allow-origin": origin, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type", vary: "origin" };
     if (method === "OPTIONS") return { status: 204, headers, body: "" };
     if (method === "GET" && path === "/health") return { status: 200, headers, body: JSON.stringify({ ok: true, ai: !!env.GEMINI_API_KEY, models }) };
     const task = TASKS[path.replace(/^\//, "")];

@@ -47,11 +47,11 @@ export function dayDraftLocal(texts: string[]): DayDraft {
 }
 
 /** Short supportive hint from the knowledge base (rules, not AI). */
-export function hintFor(text: string): { text: string; cardId: string } {
+export function hintFor(text: string): { text: string; cardId?: string } {
   const t = text.toLowerCase().replace(/ё/g, "е");
   if (/сп(ал|ать|лю)|лег|сон|не выспал|варен/.test(t)) return { text: "Звучит тяжело. Короткий сон часто связан с вялостью днём. Если получится — короткая прогулка после пар.", cardId: "sleep-debt" };
   if (/кофе|энергетик/.test(t)) return { text: "Кофе помогает досидеть, но поздний кофе связан с более беспокойным сном. Попробуй последнюю чашку до 16:00.", cardId: "caffeine-timing" };
   if (/тревож|стресс|нерв|паник/.test(t)) return { text: "Похоже, напряжение высокое. Медленное дыхание 4–6 пару минут многим помогает выдохнуть.", cardId: "breathing" };
   if (/отвлека|телефон|фокус|не могу собраться/.test(t)) return { text: "Попробуй Тихий заход на 10 минут, телефон — в другую комнату.", cardId: "phone" };
-  return { text: "Записал. Вечером соберу из этого черновик дня — проверишь и сохранишь.", cardId: "correlations" };
+  return { text: "Записал. Вечером соберу из этого черновик дня — проверишь и сохранишь." };
 }

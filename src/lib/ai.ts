@@ -1,6 +1,8 @@
 import { parseStoryLocal, type ParsedStory } from "./parseStory";
 import { dayDraftLocal, type DayDraft } from "./dayDraft";
 import { hasCrisisWording } from "./crisis";
+import { hintFor } from "./dayDraft";
+import type { Reply } from "./types";
 import { CARDS, cardExists, type KnowledgeCard } from "./library";
 import type { Discovery } from "./discoveries";
 import type { Checkin } from "./types";
@@ -12,7 +14,7 @@ export const aiEnabled = () => !!PROXY_URL;
 
 const KB = CARDS.map((c) => ({ id: c.id, title: c.title, summary: c.summary }));
 
-async function post<T>(path: string, body: unknown, fetchImpl: typeof fetch = fetch): Promise<T | null> {
+async function post<T>(path: string, body: unknown, fetchImpl: typeof fetch = fetch, cardOptional = false): Promise<T | null> {
   if (!PROXY_URL) return null;
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 45_000);
@@ -21,7 +23,7 @@ async function post<T>(path: string, body: unknown, fetchImpl: typeof fetch = fe
     if (!res.ok) return null;
     const json = (await res.json()) as T & { cardId?: string };
     // The answer must reference an existing knowledge-base entry.
-    if (!json.cardId || !cardExists(json.cardId)) return null;
+    if (json.cardId ? !cardExists(json.cardId) : !cardOptional) return null;
     return json;
   } catch {
     return null;
@@ -90,4 +92,13 @@ export async function explainDiscovery(d: Discovery, card: KnowledgeCard, fetchI
   const fallback = { text: `В твои дни так и было: ${d.text.toLowerCase()} (${d.days} дн.). Это связь, а не доказанная причина. ${card.summary}`, ai: false };
   const r = await post<{ text: string; cardId: string }>("explain", { discovery: { text: d.text, days: d.days } }, fetchImpl);
   return r?.text ? { text: str(r.text, 600), ai: true } : fallback;
+}
+
+/** Short supportive reply in «Скажи». Advice only with an existing knowledge card; otherwise just support. */
+export async function replyTo(text: string, context: string[], name?: string, fetchImpl?: typeof fetch): Promise<Reply> {
+  const rule = { ...hintFor(text), ai: false };
+  if (hasCrisisWording(text)) return rule;
+  const r = await post<{ text: string; cardId?: string | null }>("reply", { text: anonymize(text, name), context: context.map((c) => anonymize(c, name)) }, fetchImpl, true);
+  if (!r?.text) return rule;
+  return { text: str(r.text, 400).replace(/\[имя\]/g, name ?? ""), cardId: r.cardId ?? undefined, ai: true };
 }

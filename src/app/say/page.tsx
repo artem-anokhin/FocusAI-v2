@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Mic, MoreHorizontal } from "lucide-react";
 import { AiBadge, Card, Chip, Screen, TopBar } from "@/components/ui";
 import { CrisisCard } from "@/components/CrisisCard";
-import { addNote, db, hasConsent, saveCheckin, useLive } from "@/lib/db";
+import { addNote, db, hasConsent, saveCheckin, useLive, write } from "@/lib/db";
 import { hasCrisisWording } from "@/lib/crisis";
 import { hintFor, type DayDraft } from "@/lib/dayDraft";
-import { dayDraft } from "@/lib/ai";
+import { dayDraft, replyTo } from "@/lib/ai";
 import { dayKey, fromKey } from "@/lib/dates";
 import { useSpeech } from "@/lib/speech";
 import { useAppData } from "@/lib/hooks";
-import type { Note } from "@/lib/types";
+import type { Note, Reply } from "@/lib/types";
 
 const time = (at: number) => new Date(at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
 const startOfToday = () => fromKey(dayKey()).getTime();
@@ -22,6 +22,7 @@ export default function Say() {
   const saved = useLive(() => db.notes.where("at").aboveOrEqual(startOfToday()).sortBy("at"));
   const [local, setLocal] = useState<Note[]>([]);
   const [text, setText] = useState("");
+  const [pending, setPending] = useState<number[]>([]);
   const [draft, setDraft] = useState<DayDraft | null>(null);
   const [draftDone, setDraftDone] = useState(false);
   const [draftAt, setDraftAt] = useState(0);
@@ -36,15 +37,18 @@ export default function Say() {
 
   useEffect(() => {
     const texts = notes.filter((n) => !n.crisis).map((n) => n.text);
-    if (!texts.length || draftDone) return;
+    if (texts.length < 2 || draftDone) return;
     let alive = true;
-    void dayDraft(texts).then((d) => {
-      if (!alive) return;
-      setDraft(d.chips.length ? d : null);
-      setDraftAt(Date.now());
-    });
+    const t = setTimeout(() => {
+      void dayDraft(texts).then((d) => {
+        if (!alive) return;
+        setDraft(d.chips.length ? d : null);
+        setDraftAt(Date.now());
+      });
+    }, 3000);
     return () => {
       alive = false;
+      clearTimeout(t);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [notes.length, draftDone]);
@@ -54,8 +58,15 @@ export default function Say() {
     if (!t) return;
     setText("");
     const note: Note = { at: Date.now(), text: t, crisis: hasCrisisWording(t) };
-    if (await hasConsent()) await addNote(note);
-    else setLocal((l) => [...l, note]);
+    const stored = await hasConsent();
+    const id = stored ? await addNote(note) : undefined;
+    if (!stored) setLocal((l) => [...l, note]);
+    if (note.crisis) return; // crisis rules answer on the device, nothing is sent
+    setPending((p) => [...p, note.at]);
+    const reply: Reply = await replyTo(t, notes.filter((n) => !n.crisis).map((n) => n.text), app.profile?.name);
+    if (stored && id != null) await write(() => db.notes.update(id as number, { reply }));
+    else setLocal((l) => l.map((n) => (n.at === note.at ? { ...n, reply } : n)));
+    setPending((p) => p.filter((x) => x !== note.at));
   };
 
   const confirm = async () => {
@@ -95,18 +106,7 @@ export default function Say() {
           {n.crisis ? (
             <CrisisCard />
           ) : (
-            <div className="card max-w-[84%]" style={{ borderRadius: "20px 20px 20px 6px", padding: "12px 16px" }}>
-              <p className="eyebrow">Подсказка</p>
-              <p className="mt-1 text-ink" style={{ fontSize: 15, color: "var(--ink)" }}>
-                {hintFor(n.text).text}
-              </p>
-              <p className="mt-1.5" style={{ fontSize: 11 }}>
-                <Link href={`/insights/library/?card=${hintFor(n.text).cardId}`} className="underline">
-                  Источник: база знаний
-                </Link>{" "}
-                · не является медицинской консультацией
-              </p>
-            </div>
+            <ReplyBubble reply={n.reply ?? (pending.includes(n.at) ? null : { ...hintFor(n.text), ai: false })} />
           )}
         </div>
       ))}
@@ -148,7 +148,7 @@ export default function Say() {
         <label htmlFor="say" className="sr-only">
           Напиши или скажи
         </label>
-        <input id="say" className="min-h-11 flex-1 border-0 bg-transparent text-[15px] font-semibold text-ink outline-offset-4" style={{ fontFamily: "inherit" }} placeholder="Напиши или скажи…" value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" />
+        <input id="say" className="min-h-11 flex-1 border-0 bg-transparent text-[15px] font-semibold text-ink outline-none" style={{ fontFamily: "inherit" }} placeholder="Напиши или скажи…" value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" />
         {text.trim() || !speech.supported ? (
           <button type="submit" className="orb flex cursor-pointer items-center justify-center" style={{ width: 46, height: 46 }} aria-label="Отправить">
             <ArrowUp size={20} color="var(--ink-head)" />
@@ -160,5 +160,36 @@ export default function Say() {
         )}
       </form>
     </Screen>
+  );
+}
+
+function ReplyBubble({ reply }: { reply: Reply | null }) {
+  const bubble = { borderRadius: "20px 20px 20px 6px", padding: "12px 16px" } as const;
+  if (!reply)
+    return (
+      <div className="card typing max-w-[84%] self-start" style={bubble} role="status" aria-label="Фоку думает">
+        <span />
+        <span />
+        <span />
+      </div>
+    );
+  return (
+    <div className="card reply max-w-[84%]" style={bubble}>
+      <div className="flex items-center justify-between gap-2">
+        <p className="eyebrow">{reply.ai ? "Фоку" : "Подсказка"}</p>
+        {reply.ai && <AiBadge />}
+      </div>
+      <p className="mt-1" style={{ fontSize: 15, color: "var(--ink)" }}>
+        {reply.text}
+      </p>
+      {reply.cardId && (
+        <p className="mt-1.5" style={{ fontSize: 11 }}>
+          <Link href={`/insights/library/?card=${reply.cardId}`} className="underline">
+            Источник: база знаний
+          </Link>{" "}
+          · не является медицинской консультацией
+        </p>
+      )}
+    </div>
   );
 }

@@ -473,3 +473,13 @@ label.card:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 
 @keyframes skel { from { opacity: 0.55; } to { opacity: 1; } }
 .empty-sway { transform-origin: 60px 70px; transform-box: view-box; animation: sway 3s var(--ease-in-out) infinite alternate; }
 @keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+
+/* «Скажи»: Фоку печатает */
+.typing { display: inline-flex; gap: 5px; align-items: center; min-height: 44px; }
+.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-2, #64748B); animation: typing 1s var(--ease-in-out, ease-in-out) infinite; }
+.typing span:nth-child(2) { animation-delay: .15s; }
+.typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes typing { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+.reply { animation: reply-in var(--dur-2, 200ms) var(--ease-out, ease-out) both; }
+@keyframes reply-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .typing span, .reply { animation: none; } }

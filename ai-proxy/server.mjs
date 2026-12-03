@@ -20,7 +20,7 @@ createServer(async (req, res) => {
     if (raw.length > 250_000) break;
   }
   try {
-    const out = await handle(req.method ?? "GET", (req.url ?? "/").split("?")[0], raw);
+    const out = await handle(req.method ?? "GET", (req.url ?? "/").split("?")[0], raw, req.headers.origin ?? "");
     res.writeHead(out.status, out.headers).end(out.body);
   } catch {
     res.writeHead(500, { "content-type": "application/json" }).end('{"error":"internal"}');
