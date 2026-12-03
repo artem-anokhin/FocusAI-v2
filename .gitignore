@@ -9,3 +9,5 @@ shots
 .env*
 !.env.example
 ai-proxy/.env
+shots-before/
+sheet-tmp.mjs
