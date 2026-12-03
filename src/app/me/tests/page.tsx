@@ -92,9 +92,9 @@ export default function Tests() {
       <p className="kicker mt-1">Короткие задания. Результат — твой личный тренд, а не диагноз.</p>
       {last && (
         <Card dark>
-          <h3>
+          <h2>
             {TESTS.find((t) => t.kind === last.kind)!.title}: {fmt(last.kind, last.score)}
-          </h3>
+          </h2>
           <p>{(() => {
             const tr = trend(by(last.kind), TESTS.find((t) => t.kind === last.kind)!.better);
             return tr ? `Твоё среднее раньше — ${fmt(last.kind, tr.avg)}. ${tr.good ? "Сегодня лучше обычного." : "Сегодня чуть иначе — это нормально."}` : "Это первая точка твоего тренда.";
@@ -113,9 +113,9 @@ export default function Tests() {
       {challenge && !last && (
         <Card tint={3}>
           <p className="eyebrow">Тебя вызвали</p>
-          <h3 className="mt-1">
+          <h2 className="mt-1">
             {TESTS.find((t) => t.kind === challenge.kind)!.title}: {fmt(challenge.kind, challenge.score)}
-          </h3>
+          </h2>
           <p>Побей результат друга. Без аккаунтов: всё в ссылке, результат останется у тебя.</p>
           <button type="button" className="btn small mt-2.5" onClick={() => setRun(challenge.kind)}>
             Попробовать
@@ -128,7 +128,7 @@ export default function Tests() {
         return (
           <button key={t.kind} type="button" className={`card t${tints[i]} flex cursor-pointer items-center gap-3.5 text-left`} style={{ fontFamily: "inherit" }} onClick={() => setRun(t.kind)} aria-label={`${t.title}: начать`}>
             <div className="flex-1">
-              <h3>{t.title}</h3>
+              <h2>{t.title}</h2>
               <p>
                 {t.sub}
                 {lastR ? ` · последний ${fmt(t.kind, lastR.score)}` : ""}
@@ -139,7 +139,7 @@ export default function Tests() {
         );
       })}
       <Card>
-        <h3>{link ? (link.faster ? "Лучше после сна" : "Сон и реакция") : "Что связано с результатом"}</h3>
+        <h2>{link ? (link.faster ? "Лучше после сна" : "Сон и реакция") : "Что связано с результатом"}</h2>
         <p>{link ? `Реакция ${link.faster ? "быстрее" : "медленнее"} в дни, когда ты спал 7+ часов · связано · по ${link.days} дням` : "Пройди тест реакции 7 дней с отметкой сна — покажу, с чем связана скорость."}</p>
       </Card>
       <div className="flex-1" />

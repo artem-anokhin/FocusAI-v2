@@ -37,7 +37,7 @@ export default function ExperimentPage() {
               await write(() => db.experiments.add({ title: t.title, question: t.question, discoveryId: t.discoveryId, startDate: today, days: {}, status: "active" }));
             }}
           >
-            <h3>{t.title}</h3>
+            <h2>{t.title}</h2>
             <p>{t.why}</p>
           </button>
         ))}
@@ -86,7 +86,7 @@ export default function ExperimentPage() {
       </Card>
       {!over && (
         <Card dark style={{ padding: 20 }}>
-          <h3 style={{ fontSize: 18 }}>{ex.question}</h3>
+          <h2 style={{ fontSize: 18 }}>{ex.question}</h2>
           <div className="mt-3 grid grid-cols-2 gap-2" role="radiogroup" aria-label={ex.question}>
             <button type="button" role="radio" aria-checked={answered === true} className="btn small" style={{ background: "var(--on-dark-bg)", color: "var(--on-dark-ink)", boxShadow: "none", border: 0 }} onClick={() => setDay(true)}>
               Да{answered === true ? " ✓" : ""}
@@ -99,7 +99,7 @@ export default function ExperimentPage() {
       )}
       {over || left === 0 ? (
         <Card tint={2}>
-          <h3>Итог эксперимента</h3>
+          <h2>Итог эксперимента</h2>
           <p>
             {cmp.diff == null
               ? "Мало дней с отметкой энергии, чтобы сравнить. Это тоже результат — можно повторить."
@@ -111,7 +111,7 @@ export default function ExperimentPage() {
         </Card>
       ) : (
         <Card tint={2}>
-          <h3>Через {left} дн. сравним</h3>
+          <h2>Через {left} дн. сравним</h2>
           <p>Энергию в дни «да» и «нет». Если связь подтвердится — открытие попадёт в инструкцию.</p>
         </Card>
       )}

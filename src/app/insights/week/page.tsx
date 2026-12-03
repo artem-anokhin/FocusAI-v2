@@ -26,7 +26,7 @@ export default function Week() {
       </p>
       <Card dark style={{ padding: 20 }}>
         <p className="eyebrow">Тип недели · игровой, не диагноз</p>
-        <h3 style={{ fontSize: 24, marginTop: 8 }}>{w.count ? w.type.name : "Неделя только началась"}</h3>
+        <h2 style={{ fontSize: 24, marginTop: 8 }}>{w.count ? w.type.name : "Неделя только началась"}</h2>
         <p>{w.count ? w.type.text : "Отметь пару Минуток — и здесь появится итог."}</p>
       </Card>
       <div className="grid grid-cols-2 gap-2.5">
@@ -44,7 +44,7 @@ export default function Week() {
       </div>
       {start && (
         <Card tint={2}>
-          <h3>Старт → сейчас</h3>
+          <h2>Старт → сейчас</h2>
           <p style={{ color: "var(--ink)" }}>
             Сон: {startSleep ?? `${start.wheel.sleep}/10`} → {w.sleepAvg != null ? hoursText(Math.round(w.sleepAvg * 6) / 6) : "—"} · Минуток за неделю: {w.count} из 7
           </p>
@@ -63,7 +63,7 @@ export default function Week() {
       )}
       {app.unlocked("chapter") && (
         <Card href="/insights/chapter/" tint={3}>
-          <h3>Итоги главы</h3>
+          <h2>Итоги главы</h2>
           <p>30 дней: старт → сейчас, лучшие открытия</p>
         </Card>
       )}

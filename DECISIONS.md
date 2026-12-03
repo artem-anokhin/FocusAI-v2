@@ -24,3 +24,4 @@
 - The tree counter reads NEXT_PUBLIC_TREES_URL; empty shows «партнёров ищем».
 - Theme choice made in the app wins over a late echo of an older saved value (fixes a flaky reload).
 - Theme decor is drawn behind content (.screen::before, isolation) at low opacity in dark mode; nothing sits under body text.
+- Lighthouse mobile (simulated 4G): performance 90–98, accessibility 100 on main screens. Only Montserrat is preloaded; theme fonts A/B/C load when used. Screen entrance animation runs only after the first navigation, so the first paint is not delayed. Card titles are h2 (heading order).

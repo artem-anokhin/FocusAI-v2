@@ -12,7 +12,7 @@ export function PlanSteps({ steps, tinted }: { steps: PlanStep[]; tinted?: boole
             {i + 1}
           </b>
           <div>
-            <h3>{s.title}</h3>
+            <h2>{s.title}</h2>
             <p>
               {s.text}{" "}
               <Link href={`/insights/library/?card=${s.cardId}`} className="underline">

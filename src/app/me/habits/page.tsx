@@ -76,7 +76,7 @@ export default function Habits() {
             return (
               <Card key={h.id}>
                 <div className="flex justify-between gap-2">
-                  <h3 style={{ margin: 0 }}>{h.title}</h3>
+                  <h2 style={{ margin: 0 }}>{h.title}</h2>
                   <b aria-label={`${n} из 7`}>{n}/7</b>
                 </div>
                 <div className="mt-2.5 grid grid-cols-7 gap-[5px]" aria-hidden>
@@ -89,7 +89,7 @@ export default function Habits() {
           })}
           {habits.length > 0 && (
             <Card dark style={{ padding: 18 }}>
-              <h3>Сегодня</h3>
+              <h2>Сегодня</h2>
               <div className="mt-2.5 flex flex-col gap-2">
                 {habits.map((h) => {
                   const on = h.log.includes(today);

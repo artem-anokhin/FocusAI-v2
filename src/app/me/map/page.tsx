@@ -20,7 +20,7 @@ export default function MyMap() {
       <Screen>
         <TopBar back="/me/" title="Моя карта" />
         <Card>
-          <h3>Карты пока нет</h3>
+          <h2>Карты пока нет</h2>
           <p>Её можно собрать в начале: расскажи о себе и оцени 7 сфер.</p>
         </Card>
         <Button href="/onboarding/intro/">Собрать карту</Button>

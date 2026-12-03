@@ -30,7 +30,7 @@ export default function BadDay() {
       <Link href="/breathe/" className="card flex items-center gap-3">
         <b className="w-6 text-[22px] text-head">1</b>
         <div className="flex-1">
-          <h3>Подыши минуту</h3>
+          <h2>Подыши минуту</h2>
           <p>Вдох 4, выдох 6</p>
         </div>
         <span className="chip on">Начать</span>
@@ -39,7 +39,7 @@ export default function BadDay() {
         <div className="flex gap-3">
           <b className="w-6 text-[22px] text-head">2</b>
           <div>
-            <h3>Что помогало именно тебе</h3>
+            <h2>Что помогало именно тебе</h2>
             <p>{mine.length ? "Из твоих лучших дней" : "Пока из базы знаний — твоё появится после открытий"}</p>
           </div>
         </div>
@@ -56,7 +56,7 @@ export default function BadDay() {
         <div className="flex gap-3">
           <b className="w-6 text-[22px]">3</b>
           <div>
-            <h3>Если совсем тяжело</h3>
+            <h2>Если совсем тяжело</h2>
             <p>Ты не один. Позвони или напиши.</p>
           </div>
         </div>

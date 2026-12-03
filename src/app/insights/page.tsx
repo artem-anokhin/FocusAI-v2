@@ -49,7 +49,7 @@ export default function Insights() {
                     {d.days} дн.
                   </span>
                 </div>
-                <h3 style={{ fontSize: 18, marginTop: 8 }}>{d.text}</h3>
+                <h2 style={{ fontSize: 18, marginTop: 8 }}>{d.text}</h2>
                 <p>Проверено за 7 дней</p>
               </Card>
             ) : (
@@ -58,7 +58,7 @@ export default function Insights() {
                   <p className="eyebrow">Новое</p>
                   <span className="kicker">{d.days} дн.</span>
                 </div>
-                <h3 className="mt-2">{d.text}</h3>
+                <h2 className="mt-2">{d.text}</h2>
                 <p>{i === 0 ? "Проверишь экспериментом?" : "Связано, не «вызывает»"}</p>
               </Card>
             ),
@@ -70,7 +70,7 @@ export default function Insights() {
           )}
           {pending.map((f) => (
             <div key={f.id} className="card" style={{ border: "2px dashed var(--accent)", background: "color-mix(in srgb, var(--card-bg) 40%, transparent)" }}>
-              <h3>Скоро: {f.group.toLowerCase()}</h3>
+              <h2>Скоро: {f.group.toLowerCase()}</h2>
               <p>Нужно ещё {daysWord(daysUntilCheck(app.checkins, f.id))} с отметкой этой сферы</p>
             </div>
           ))}

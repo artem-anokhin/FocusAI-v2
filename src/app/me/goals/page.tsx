@@ -87,7 +87,7 @@ export default function Goals() {
         ))}
       </div>
       <Card tint={2}>
-        <h3>Маленькие шаги</h3>
+        <h2>Маленькие шаги</h2>
         <div className="mt-2.5 flex flex-col gap-1 text-[14px] font-semibold">
           {steps.map((s, i) => (
             <label key={i} className="flex min-h-11 cursor-pointer items-center gap-2" style={{ color: s.done ? "var(--ink)" : "var(--muted-2)" }}>
@@ -113,7 +113,7 @@ export default function Goals() {
       </Card>
       <Card>
         <div className="flex justify-between">
-          <h3 style={{ margin: 0 }}>Прогресс</h3>
+          <h2 style={{ margin: 0 }}>Прогресс</h2>
           <b>
             {doneN} из {steps.length} шагов
           </b>

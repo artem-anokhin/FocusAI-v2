@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
+import { gzipSync } from "node:zlib";
 
 const root = join(process.cwd(), "out");
 const port = Number(process.env.PORT ?? 4173);
@@ -20,8 +21,16 @@ async function resolve(path) {
 createServer(async (req, res) => {
   const file = (await resolve(req.url ?? "/")) ?? join(root, "404.html");
   try {
-    const body = await readFile(file);
-    res.writeHead(file.endsWith("404.html") && !req.url?.includes("404") ? 404 : 200, { "content-type": types[extname(file)] ?? "application/octet-stream" });
+    let body = await readFile(file);
+    const type = types[extname(file)] ?? "application/octet-stream";
+    const headers = { "content-type": type };
+    // Like any real static host: compress text, cache hashed assets.
+    if (/text|javascript|json|svg/.test(type) && /gzip/.test(req.headers["accept-encoding"] ?? "")) {
+      body = gzipSync(body);
+      headers["content-encoding"] = "gzip";
+    }
+    if (req.url?.startsWith("/_next/static/")) headers["cache-control"] = "public, max-age=31536000, immutable";
+    res.writeHead(file.endsWith("404.html") && !req.url?.includes("404") ? 404 : 200, headers);
     res.end(body);
   } catch {
     res.writeHead(404).end("not found");

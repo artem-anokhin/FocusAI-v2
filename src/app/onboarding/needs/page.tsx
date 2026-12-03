@@ -27,7 +27,7 @@ export default function Needs() {
       <p className="eyebrow mt-1.5">Главная потребность</p>
       <h1 className="title">Похоже, тебе сейчас больше всего нужно: {NEED_LABEL[need]}</h1>
       <Card dark style={{ padding: 18 }}>
-        <h3>Почему я так думаю</h3>
+        <h2>Почему я так думаю</h2>
         <div className="mt-2.5 flex flex-col gap-2 text-[14px]">
           {rows.map((r) => (
             <div key={r.k} className="flex justify-between">
@@ -42,7 +42,7 @@ export default function Needs() {
         <Card tint={2} className="flex items-center gap-3">
           <span className="h-9 w-9 flex-none rounded-xl bg-good" aria-hidden />
           <div>
-            <h3 style={{ fontSize: 15 }}>Следом: {SPHERES.find((x) => x.id === next)!.label.toLowerCase()}</h3>
+            <h2 style={{ fontSize: 15 }}>Следом: {SPHERES.find((x) => x.id === next)!.label.toLowerCase()}</h2>
             <p>{draft.wheel[next]} из 10 — вернёмся к этому через неделю.</p>
           </div>
         </Card>
@@ -51,7 +51,7 @@ export default function Needs() {
         <Card className="flex items-center gap-3">
           <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl" style={{ background: "var(--t1)", color: "var(--ink-head)" }} aria-hidden><Gauge size={18} /></span>
           <div>
-            <h3 style={{ fontSize: 15 }}>Готовность {draft.readiness} из 10</h3>
+            <h2 style={{ fontSize: 15 }}>Готовность {draft.readiness} из 10</h2>
             <p>{draft.readiness >= 6 ? "Ты настроен менять — начнём с малого, чтобы не перегореть." : "Начнём совсем с малого — без давления."}</p>
           </div>
         </Card>

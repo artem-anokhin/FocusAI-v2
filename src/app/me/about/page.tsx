@@ -17,11 +17,11 @@ export default function About() {
         <p style={{ color: "var(--dark-muted)" }}>Меняешь себя — меняешь мир вокруг.</p>
       </Card>
       <Card>
-        <h3>Что это</h3>
+        <h2>Что это</h2>
         <p>Бесплатный спутник для студентов. Ты рассказываешь о днях своими словами, FocusAI находит личные закономерности, предлагает проверить их маленьким экспериментом и помогает в тяжёлые дни. Это не медицинский продукт и не лечение.</p>
       </Card>
       <Card>
-        <h3>На чём основано</h3>
+        <h2>На чём основано</h2>
         <ul className="m-0 mt-1.5 flex list-none flex-col gap-1 p-0 text-[14px] text-ink">
           {SCIENCE.map((s) => (
             <li key={s}>· {s}</li>
@@ -29,7 +29,7 @@ export default function About() {
         </ul>
       </Card>
       <Card tint={2}>
-        <h3>Команда</h3>
+        <h2>Команда</h2>
         {TEAM.map(([n, r]) => (
           <p key={n} className="mt-1">
             <b className="text-head">{n}</b> — {r}

@@ -43,7 +43,7 @@ export default function Today() {
 
       {app.ready && !app.consent && (
         <Card tint={3}>
-          <h3>Отметки пока не сохраняются</h3>
+          <h2>Отметки пока не сохраняются</h2>
           <p>
             Ты не включил хранение на телефоне.{" "}
             <Link href="/me/settings/" className="underline">
@@ -73,7 +73,7 @@ export default function Today() {
         <p className="eyebrow" style={{ color: "var(--dark-muted)" }}>
           Минутка · 1 мин
         </p>
-        <h3 style={{ fontSize: 20, margin: "6px 0 14px" }}>{doneToday ? "День отмечен. Спасибо!" : "Как прошёл день?"}</h3>
+        <h2 style={{ fontSize: 20, margin: "6px 0 14px" }}>{doneToday ? "День отмечен. Спасибо!" : "Как прошёл день?"}</h2>
         <Link href="/minutka/" className="btn" style={{ background: "var(--on-dark-bg)", color: "var(--on-dark-ink)", padding: 13, boxShadow: "none" }}>
           {doneToday ? "Поправить" : "Отметить"}
         </Link>
@@ -85,7 +85,7 @@ export default function Today() {
             <Play size={18} />
           </span>
           <div className="flex-1">
-            <h3>Вернуться к прерванной задаче</h3>
+            <h2>Вернуться к прерванной задаче</h2>
             <p>
               {paused.task || "Тихий заход"} · осталось {Math.ceil(paused.leftSec / 60)} мин
             </p>
@@ -104,24 +104,24 @@ export default function Today() {
       {disc ? (
         <Card href={`/insights/item/?id=${disc.id}`} tint={5} className="glow">
           <p className="eyebrow">Новое открытие</p>
-          <h3 className="mt-1.5">{disc.text}</h3>
+          <h2 className="mt-1.5">{disc.text}</h2>
           <p>по {disc.days} дням · смотреть →</p>
         </Card>
       ) : (
         <Card tint={5}>
           <p className="eyebrow">Открытия</p>
-          <h3 className="mt-1.5">{app.unlocked("discoveries") ? "Пока связей не видно" : "Первые открытия — с 7-го дня"}</h3>
+          <h2 className="mt-1.5">{app.unlocked("discoveries") ? "Пока связей не видно" : "Первые открытия — с 7-го дня"}</h2>
           <p>{app.unlocked("discoveries") ? "Нужно больше дней с отметкой сна и энергии." : `Ещё ${Math.max(0, daysUntilCheck(app.checkins, "sleep"))} дн. с отметкой сна.`}</p>
         </Card>
       )}
 
       <div className="grid grid-cols-2 gap-2.5">
         <Card href="/focus/" tint={1}>
-          <h3>Тихий заход</h3>
+          <h2>Тихий заход</h2>
           <p>5–50 минут</p>
         </Card>
         <Card href="/breathe/" tint={2}>
-          <h3>Дыхание 4–6</h3>
+          <h2>Дыхание 4–6</h2>
           <p>1–5 минут</p>
         </Card>
       </div>
@@ -129,7 +129,7 @@ export default function Today() {
       {ex ? (
         <Card href="/experiment/" className="flex items-center gap-3">
           <div className="flex-1">
-            <h3>Эксперимент: {ex.title.toLowerCase()}</h3>
+            <h2>Эксперимент: {ex.title.toLowerCase()}</h2>
             <p>день {exDay} из 7</p>
           </div>
           <div className="track w-[90px]" role="progressbar" aria-label="Эксперимент" aria-valuenow={exYes} aria-valuemax={7}>
@@ -139,7 +139,7 @@ export default function Today() {
       ) : app.unlocked("experiment") ? (
         <Card href="/experiment/" className="flex items-center gap-3">
           <div className="flex-1">
-            <h3>Эксперимент недели</h3>
+            <h2>Эксперимент недели</h2>
             <p>Проверь открытие на себе за 7 дней</p>
           </div>
         </Card>
@@ -148,7 +148,7 @@ export default function Today() {
       {app.consent && app.unlocked("habits") && habits.length > 0 && (
         <section className="card" aria-labelledby="habits-today">
           <div className="flex items-center justify-between">
-            <h3 id="habits-today">Привычки на сегодня</h3>
+            <h2 id="habits-today">Привычки на сегодня</h2>
             <Link href="/me/habits/" className="note inline-flex min-h-11 items-center underline">
               все
             </Link>
@@ -171,7 +171,7 @@ export default function Today() {
           <Lightbulb size={16} aria-hidden className="text-eyebrow" />
           <p className="eyebrow m-0">Совет дня</p>
         </div>
-        <h3 className="mt-1.5">{tip.title}</h3>
+        <h2 className="mt-1.5">{tip.title}</h2>
         <p>{tip.tryThis ?? tip.summary}</p>
         <p className="mt-1.5 text-[11px]">
           {tip.sources[0] && (

@@ -51,7 +51,7 @@ export default function Privacy() {
       </h1>
       {SECTIONS.map((s) => (
         <Card key={s.title}>
-          <h3>{s.title}</h3>
+          <h2>{s.title}</h2>
           <ul className="m-0 mt-1 flex list-disc flex-col gap-1.5 pl-4">
             {s.items.map((i) => (
               <li key={i} className="text-[13px] leading-normal" style={{ color: "var(--muted-2)" }}>

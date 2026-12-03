@@ -37,7 +37,7 @@ export default function Focus() {
       <h1 className="title mt-2.5">Одна задача. Тишина.</h1>
       {together && (
         <Card tint={2}>
-          <h3>Друг зовёт учиться вместе</h3>
+          <h2>Друг зовёт учиться вместе</h2>
           <p>Начните в одно время — каждый у себя. Без аккаунтов и слежки.</p>
         </Card>
       )}
@@ -62,13 +62,13 @@ export default function Focus() {
         )}
       </Card>
       <Card>
-        <h3>Сколько минут</h3>
+        <h2>Сколько минут</h2>
         <div className="mt-2.5">
           <Segmented label="Сколько минут" columns={5} value={min} onChange={setMin} options={FOCUS_MINUTES.map((m) => ({ value: m, label: m }))} />
         </div>
       </Card>
       <Card>
-        <h3>Фон</h3>
+        <h2>Фон</h2>
         <div className="mt-2.5 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Фон">
           {AMBIENTS.map((a) => (
             <Chip key={a.id} on={amb === a.id} onClick={() => setAmb(a.id)}>
@@ -79,7 +79,7 @@ export default function Focus() {
       </Card>
       <Card className="flex items-center justify-between gap-2">
         <div>
-          <h3>Телефон в сторону</h3>
+          <h2>Телефон в сторону</h2>
           <p>Экран станет тёмным, таймер — крупным</p>
         </div>
         <Toggle on={aside} onChange={setAside} label="Телефон в сторону" />

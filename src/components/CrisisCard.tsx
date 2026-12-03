@@ -13,7 +13,7 @@ export function CrisisCard({ compact, line }: { compact?: boolean; line?: boolea
   if (compact)
     return (
       <div className="card t4" role="note">
-        <h3>Если станет тяжело</h3>
+        <h2>Если станет тяжело</h2>
         <p style={{ color: "var(--low-title)" }}>
           <a href="tel:111" className="underline">111</a> · <a href="tel:150" className="underline">150</a> · <Link href="/me/help/" className="underline">психолог вуза</Link> — всегда в меню.
         </p>
@@ -21,7 +21,7 @@ export function CrisisCard({ compact, line }: { compact?: boolean; line?: boolea
     );
   return (
     <section className="card t4" role="alert" aria-label="Помощь рядом">
-      <h3>Похоже, сейчас очень тяжело. Ты не один</h3>
+      <h2>Похоже, сейчас очень тяжело. Ты не один</h2>
       <p>Поговори с живым человеком — это бесплатно и анонимно.</p>
       <div className="mt-3 flex flex-col gap-2">
         {HELP_LINES.map((l) => (

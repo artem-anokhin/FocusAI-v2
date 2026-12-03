@@ -107,7 +107,7 @@ export default function FocusRun() {
         <p className="note">Три коротких вопроса, по желанию. Помогут увидеть, что связано с твоим фокусом.</p>
         {FLOW_QUESTIONS.map((f) => (
           <div key={f.key} className="card">
-            <h3>{f.q}</h3>
+            <h2>{f.q}</h2>
             <div className="mt-2.5">
               <Segmented label={f.q} columns={5} value={flow[f.key] ? String(flow[f.key]) : null} onChange={(v) => setFlow({ ...flow, [f.key]: Number(v) })} options={["1", "2", "3", "4", "5"].map((v) => ({ value: v, label: v }))} />
             </div>

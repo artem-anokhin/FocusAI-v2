@@ -26,7 +26,7 @@ async function seedPast(page: Page) {
   await page.reload(); // Dexie's live-query cache only sees writes made through Dexie
 }
 
-test("onboarding → Minutka → discovery → theme", async ({ page }) => {
+test("onboarding → Minutka → discovery → experiment → theme", async ({ page }) => {
   await onboard(page);
   await seedPast(page);
 
@@ -41,6 +41,11 @@ test("onboarding → Minutka → discovery → theme", async ({ page }) => {
   await page.getByRole("link", { name: /Новое открытие/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("связан");
   await expect(page.getByText(/не является медицинской консультацией/)).toBeVisible();
+
+  await page.getByRole("link", { name: "Проверить экспериментом" }).click();
+  await page.locator("main button.card, main button").filter({ hasText: /до 00:30|Ложиться/i }).first().click();
+  await page.getByRole("radio", { name: /^Да/ }).click();
+  await expect(page.getByRole("radio", { name: /^Да/ })).toHaveAttribute("aria-checked", "true");
 
   await page.goto("/me/theme/");
   await page.getByRole("radio", { name: /Сад и небо/ }).click();

@@ -77,7 +77,7 @@ export default function Breathe() {
       <Card className="mt-1.5 flex w-full items-center gap-3 text-left">
         <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl" style={{ background: "var(--t1)", color: "var(--ink-head)" }} aria-hidden><Wind size={18} /></span>
         <div>
-          <h3 style={{ fontSize: 14 }}>Опусти плечи</h3>
+          <h2 style={{ fontSize: 14 }}>Опусти плечи</h2>
           <p style={{ fontSize: 12 }}>Найди ритм, в котором легко. Если кружится голова — дыши как обычно.</p>
         </div>
       </Card>

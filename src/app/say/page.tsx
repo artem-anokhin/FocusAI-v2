@@ -82,7 +82,7 @@ export default function Say() {
       <p className="kicker text-center text-[12px]">Сегодня</p>
       {notes.length === 0 && (
         <Card tint={1}>
-          <h3>Что на уме?</h3>
+          <h2>Что на уме?</h2>
           <p>Пиши как есть: как спал, что тревожит, что получилось. Вечером соберу из этого черновик дня.</p>
         </Card>
       )}
@@ -116,7 +116,7 @@ export default function Say() {
             <p className="eyebrow">Черновик дня · {time(draftAt)}</p>
             {draft.ai && <AiBadge />}
           </div>
-          <h3 style={{ fontSize: 18, margin: "8px 0 10px" }}>Я понял так:</h3>
+          <h2 style={{ fontSize: 18, margin: "8px 0 10px" }}>Я понял так:</h2>
           <div className="flex flex-wrap gap-1.5">
             {draft.chips.map((c) => (
               <Chip key={c}>{c}</Chip>

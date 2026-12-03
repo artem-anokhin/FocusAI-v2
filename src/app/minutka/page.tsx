@@ -181,25 +181,25 @@ export default function Minutka() {
       <h1 className="title">Быстрый пульс</h1>
       <p className="kicker text-[14px]">Сравни с вчера — так точнее, чем шкала.</p>
       <Card>
-        <h3>Энергия</h3>
+        <h2>Энергия</h2>
         <div className="mt-2.5">
           <Pick label="Энергия" opts={DELTA} value={c.energy} onChange={(v) => set({ energy: v })} />
         </div>
       </Card>
       <Card>
-        <h3>Напряжение</h3>
+        <h2>Напряжение</h2>
         <div className="mt-2.5">
           <Pick label="Напряжение" opts={TENSION} value={c.tension} onChange={(v) => set({ tension: v })} />
         </div>
       </Card>
       <Card>
-        <h3>Во сколько лёг?</h3>
+        <h2>Во сколько лёг?</h2>
         <div className="mt-2.5">
           <Pick label="Во сколько лёг" opts={BEDTIMES.map((l, v) => ({ v: v as 0 | 1 | 2 | 3, l }))} value={c.bedtime} onChange={(v) => set({ bedtime: v })} />
         </div>
       </Card>
       <Card>
-        <h3>Что было сегодня?</h3>
+        <h2>Что было сегодня?</h2>
         <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Теги дня">
           {tags.map((t) => (
             <Chip key={t} on={c.tags.includes(t)} onClick={() => toggleTag(t)}>

@@ -34,7 +34,7 @@ export default function Chapter() {
             <p>с отметкой. Это твоя первая глава — и она написана твоими словами.</p>
           </Card>
           <Card>
-            <h3>Старт → сейчас</h3>
+            <h2>Старт → сейчас</h2>
             <p className="mb-2">Первые 7 дней с отметкой и последние 7.</p>
             {rows.map(([k, a, b]) => (
               <div key={k} className="flex items-center justify-between border-t py-2.5 text-[14px]" style={{ borderColor: "var(--line)" }}>
@@ -46,7 +46,7 @@ export default function Chapter() {
             ))}
           </Card>
           <Card tint={5}>
-            <h3>Лучшие открытия</h3>
+            <h2>Лучшие открытия</h2>
             {top.length ? (
               <ul className="m-0 mt-1.5 flex list-none flex-col gap-1.5 p-0">
                 {top.map((d) => (

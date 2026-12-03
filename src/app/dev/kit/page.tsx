@@ -25,12 +25,12 @@ function Kit({ theme, mode }: { theme: string; mode: "light" | "dark" }) {
       <h2 className="title">Привет!</h2>
       <p className="eyebrow">Надзаголовок</p>
       <Card>
-        <h3>Карточка</h3>
+        <h2>Карточка</h2>
         <p>Вторичный текст на карточке.</p>
       </Card>
       <Card dark>
         <p className="eyebrow">Минутка · 1 мин</p>
-        <h3>Как прошёл день?</h3>
+        <h2>Как прошёл день?</h2>
       </Card>
       <div className="grid grid-cols-5 gap-2">
         {([1, 2, 3, 4, 5] as const).map((t) => (

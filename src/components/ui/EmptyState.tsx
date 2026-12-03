@@ -30,7 +30,7 @@ export function EmptyState({ title, children, kind = "sprout" }: { title: string
           </g>
         )}
       </svg>
-      <h3 className="mt-1">{title}</h3>
+      <h2 className="mt-1">{title}</h2>
       {children && <div className="max-w-[280px] text-[13px] text-muted [&_p]:m-0">{children}</div>}
     </div>
   );

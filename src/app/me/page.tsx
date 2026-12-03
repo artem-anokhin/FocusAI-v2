@@ -28,7 +28,7 @@ export default function Me() {
       <Card dark className="flex items-center gap-3.5" style={{ padding: 18 }}>
         <Orb size={56} />
         <div className="flex-1">
-          <h3 style={{ fontSize: 18 }}>{p?.name ?? "Привет!"}</h3>
+          <h2 style={{ fontSize: 18 }}>{p?.name ?? "Привет!"}</h2>
           <p>
             Росток «{p?.plantName ?? "Фоку"}» · {stageFor(app.days).label.toLowerCase()} · {app.days} дн.
           </p>
@@ -42,7 +42,7 @@ export default function Me() {
       <Card href="/me/map/" className="flex items-center gap-3.5">
         {wheel ? <Radar axes={SPHERES.map((s) => ({ label: s.label, value: wheel[s.id] }))} mini size={64} /> : <span className="h-16 w-16 rounded-2xl" style={{ background: "var(--t1)" }} />}
         <div className="flex-1">
-          <h3>Моя карта</h3>
+          <h2>Моя карта</h2>
           <p>Стартовая точка · сравним «старт → сейчас» через 21 день</p>
         </div>
         <span className="kicker" aria-hidden>
@@ -52,19 +52,19 @@ export default function Me() {
       <p className="eyebrow mt-1">Мои инструменты</p>
       <div className="grid grid-cols-2 gap-2.5">
         <Card href="/me/habits/" tint={2}>
-          <h3>Привычки</h3>
+          <h2>Привычки</h2>
           <p>{habits.length ? `${habitDone} из ${habits.length} сегодня · без серий` : app.unlocked("habits") ? "До 5 маленьких" : "с 14-го дня"}</p>
         </Card>
         <Card href="/me/goals/" tint={3}>
-          <h3>Цели</h3>
+          <h2>Цели</h2>
           <p>{goal ? `${goal.wish.split(" ").slice(0, 3).join(" ")} · план «если…, то…»` : app.unlocked("goals") ? "WOOP за 4 шага" : "с 14-го дня"}</p>
         </Card>
         <Card href="/me/tests/" tint={1}>
-          <h3>Мини-тесты</h3>
+          <h2>Мини-тесты</h2>
           <p>Реакция, внимание, память</p>
         </Card>
         <Card href="/me/notes/" tint={5}>
-          <h3>Заметки</h3>
+          <h2>Заметки</h2>
           <p>{notes ? `${notes} из «Скажи»` : "Мысли из «Скажи»"}</p>
         </Card>
       </div>
@@ -75,7 +75,7 @@ export default function Me() {
           <span className="-ml-1.5 h-9 w-[22px] rounded-lg" style={{ background: "linear-gradient(180deg, #CFE8FA, #EFE6D2)" }} />
         </span>
         <div className="flex-1">
-          <h3>Оформление</h3>
+          <h2>Оформление</h2>
           <p>Тема, растение и фон</p>
         </div>
         <span className="kicker" aria-hidden>

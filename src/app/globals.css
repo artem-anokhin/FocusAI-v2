@@ -105,6 +105,7 @@ body {
   box-shadow: var(--card-shadow);
   color: var(--ink);
 }
+.card h2:not(.eyebrow),
 .card h3,
 .card .h3 {
   margin: 0 0 4px;
@@ -125,6 +126,7 @@ body {
   border: var(--dark-border);
   box-shadow: var(--dark-shadow);
 }
+.card.dark h2:not(.eyebrow),
 .card.dark h3,
 .card.dark .h3 {
   color: var(--dark-ink);
@@ -326,15 +328,15 @@ a.chip {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-/* Screen change: content rises in, slightly staggered. */
-.screen > * {
+/* Screen change: content rises in, slightly staggered. Only after the first navigation, so the first paint is instant. */
+[data-nav] .screen > * {
   animation: rise var(--dur-3) var(--ease-out) backwards;
 }
-.screen > :nth-child(2) { animation-delay: 30ms; }
-.screen > :nth-child(3) { animation-delay: 60ms; }
-.screen > :nth-child(4) { animation-delay: 90ms; }
-.screen > :nth-child(5) { animation-delay: 120ms; }
-.screen > :nth-child(n + 6) { animation-delay: 150ms; }
+[data-nav] .screen > :nth-child(2) { animation-delay: 30ms; }
+[data-nav] .screen > :nth-child(3) { animation-delay: 60ms; }
+[data-nav] .screen > :nth-child(4) { animation-delay: 90ms; }
+[data-nav] .screen > :nth-child(5) { animation-delay: 120ms; }
+[data-nav] .screen > :nth-child(n + 6) { animation-delay: 150ms; }
 .draw-check path {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;

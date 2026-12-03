@@ -53,7 +53,7 @@ export default function Parsed() {
             <Orb size={32} />
             <p className="eyebrow">Уточню одно</p>
           </div>
-          <h3 style={{ fontSize: 17, margin: "10px 0 12px" }}>{q.question}</h3>
+          <h2 style={{ fontSize: 17, margin: "10px 0 12px" }}>{q.question}</h2>
           <Segmented
             label={q.question}
             value={draft.answers[q.field]}

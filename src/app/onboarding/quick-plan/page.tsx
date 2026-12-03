@@ -29,7 +29,7 @@ export default function QuickPlan() {
       <p className="note text-left">Общий совет · у каждого шага есть источник в базе знаний · не является медицинской консультацией</p>
       <Card tint={1} className="mt-1">
         <div className="flex items-center justify-between gap-2">
-          <h3 style={{ margin: 0 }}>Хранить отметки на этом телефоне</h3>
+          <h2 style={{ margin: 0 }}>Хранить отметки на этом телефоне</h2>
           <Toggle on={store} onChange={setStore} label="Хранить отметки на этом телефоне" />
         </div>
         <p className="mt-1.5">Только на устройстве, без аккаунта. Можно выгрузить или удалить в любой момент.</p>

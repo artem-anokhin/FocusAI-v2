@@ -45,13 +45,13 @@ export default function Library() {
           </Card>
         )}
         <Card>
-          <h3 style={{ fontSize: 14 }}>Насколько надёжно</h3>
+          <h2 style={{ fontSize: 14 }}>Насколько надёжно</h2>
           <p>{card.evidence}</p>
           {card.sample && <p>Выборка: {card.sample}</p>}
           {card.limits && <p>Ограничения: {card.limits}</p>}
-          <h3 className="mt-3" style={{ fontSize: 14 }}>
+          <h2 className="mt-3" style={{ fontSize: 14 }}>
             Источники
-          </h3>
+          </h2>
           <ul className="m-0 mt-1 list-none p-0">
             {card.sources.map((s) => (
               <li key={s.url}>
@@ -94,7 +94,7 @@ export default function Library() {
             </span>
             <span className="kicker text-[11px]">{minutes(c.body)} мин</span>
           </div>
-          <h3 className="mt-2">{c.title}</h3>
+          <h2 className="mt-2">{c.title}</h2>
           <p>{c.summary}</p>
         </Link>
       ))}

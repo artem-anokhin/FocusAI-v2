@@ -52,14 +52,14 @@ export default function Growth() {
                 aria-hidden
               />
               <div>
-                <h3 style={{ fontSize: 15 }}>
+                <h2 style={{ fontSize: 15 }}>
                   {s.label} · день {s.day}{" "}
                   {isCur && (
                     <Chip className="t2" style={{ padding: "3px 8px", fontSize: 10 }}>
                       сейчас
                     </Chip>
                   )}
-                </h3>
+                </h2>
                 <p>
                   {feats.join(", ")}
                   {!reached && ` · через ${daysWord(left)} с отметкой`}
@@ -74,7 +74,7 @@ export default function Growth() {
           <TreePine size={20} />
         </span>
         <div>
-          <h3 style={{ fontSize: 15 }}>Зацветёт — партнёры посадят настоящее дерево</h3>
+          <h2 style={{ fontSize: 15 }}>Зацветёт — партнёры посадят настоящее дерево</h2>
           <p>{trees == null ? "Партнёров ищем — здесь появится счётчик посаженных деревьев." : `Уже посажено: ${trees}`}</p>
         </div>
       </Card>

@@ -58,7 +58,7 @@ export default function Settings() {
       <Card>
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h3 style={{ margin: 0 }}>Минутка вечером</h3>
+            <h2 style={{ margin: 0 }}>Минутка вечером</h2>
             <p>в календарь телефона</p>
           </div>
           <label className="sr-only" htmlFor="time">
@@ -74,14 +74,14 @@ export default function Settings() {
       <h2 className="eyebrow mt-1">Функции</h2>
       <Card className="flex items-center justify-between gap-2" style={{ padding: "10px 16px" }}>
         <div>
-          <h3 style={{ margin: 0 }}>Демо-режим</h3>
+          <h2 style={{ margin: 0 }}>Демо-режим</h2>
           <p>Примерные данные на 14 дней — для показа. Твои данные не трогаем; выход стирает демо целиком.</p>
         </div>
         <Toggle on={demo} onChange={(v) => void (v ? enableDemo() : disableDemo())} label="Демо-режим" />
       </Card>
       <Card className="flex items-center justify-between gap-2" style={{ padding: "10px 16px" }}>
         <div>
-          <h3 style={{ margin: 0 }}>Показать всё сразу</h3>
+          <h2 style={{ margin: 0 }}>Показать всё сразу</h2>
           <p>Не ждать дней с отметкой</p>
         </div>
         <Toggle on={app.settings.showAll} onChange={(v) => app.consent && saveSettings({ showAll: v })} label="Показать всё сразу" />

@@ -42,7 +42,7 @@ export default function PlanStep() {
       <p className="note text-left">Общий совет · шаги из базы знаний с источниками · не является медицинской консультацией</p>
       <Card className="flex items-center justify-between gap-2">
         <div>
-          <h3 style={{ fontSize: 14 }}>Хранить на этом телефоне</h3>
+          <h2 style={{ fontSize: 14 }}>Хранить на этом телефоне</h2>
           <p style={{ fontSize: 12 }}>Без аккаунта. Удалить можно в любой момент.</p>
         </div>
         <Toggle on={store} onChange={setStore} label="Хранить на этом телефоне" />

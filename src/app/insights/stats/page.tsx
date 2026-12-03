@@ -43,7 +43,7 @@ export default function Stats() {
           </div>
           <Card>
             <div className="flex items-center justify-between gap-2">
-              <h3 style={{ margin: 0 }}>{metric.title}</h3>
+              <h2 style={{ margin: 0 }}>{metric.title}</h2>
               <Segmented label="Период" compact value={range} onChange={setRange} options={[{ value: "14", label: "14 дн." }, { value: "30", label: "30 дн." }]} className="flex-nowrap [&>button]:px-2.5 [&>button]:text-[12px]" />
             </div>
             <div className="mt-3">
@@ -68,7 +68,7 @@ export default function Stats() {
           </Card>
           <Card>
             <div className="flex items-center justify-between">
-              <h3 style={{ margin: 0 }}>История дней</h3>
+              <h2 style={{ margin: 0 }}>История дней</h2>
               <span className="flex items-center gap-1">
                 <button type="button" className="kicker h-11 w-11 cursor-pointer border-0 bg-transparent" aria-label="Раньше" onClick={() => setPage(page + 1)}>
                   ‹

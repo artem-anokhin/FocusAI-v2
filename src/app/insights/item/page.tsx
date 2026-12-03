@@ -33,7 +33,7 @@ export default function InsightItem() {
       <Screen>
         <TopBar back="/insights/" title="Открытие" />
         <Card>
-          <h3>Это открытие пока не видно</h3>
+          <h2>Это открытие пока не видно</h2>
           <p>Связь могла ослабнуть с новыми днями — так бывает.</p>
         </Card>
       </Screen>
@@ -97,7 +97,7 @@ export default function InsightItem() {
         <Card href={`/insights/library/?card=${card.id}`} className="flex items-center gap-3">
           <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl" style={{ background: "var(--t5)", color: "var(--ink-head)" }} aria-hidden><BookOpen size={18} /></span>
           <div>
-            <h3 style={{ fontSize: 14 }}>Источник: {card.sources[0]?.name}</h3>
+            <h2 style={{ fontSize: 14 }}>Источник: {card.sources[0]?.name}</h2>
             <p style={{ fontSize: 12 }}>Запись базы знаний · {card.evidence.toLowerCase()}</p>
           </div>
         </Card>
