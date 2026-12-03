@@ -57,10 +57,11 @@ export const BACKGROUNDS = [
   { id: "city", label: "Город", day: 30 },
 ] as const;
 export const STAGES = [
-  { label: "Семечко", day: 0 },
+  { label: "Семя", day: 1 },
   { label: "Росток", day: 3 },
   { label: "Саженец", day: 7 },
-  { label: "Деревце", day: 14 },
-  { label: "Дерево", day: 30 },
+  { label: "Дерево", day: 14 },
+  { label: "Цветёт", day: 30 },
 ] as const;
-export const stageFor = (days: number) => [...STAGES].reverse().find((s) => days >= s.day)!;
+export const stageFor = (days: number) => [...STAGES].reverse().find((s) => Math.max(days, 1) >= s.day)!;
+export const featuresOn = (day: number) => (Object.keys(UNLOCK_DAY) as Feature[]).filter((f) => UNLOCK_DAY[f] === day);

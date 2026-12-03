@@ -20,3 +20,27 @@ test("experiment compares energy on yes vs no days", () => {
   ]);
   expect(r).toEqual({ yes: 1, no: 1, diff: 2 });
 });
+
+import { median, stroopTrial, trend } from "@/lib/minitests";
+import { reminderIcs } from "@/lib/ics";
+import { weekSummary } from "@/lib/week";
+
+test("mini-test helpers", () => {
+  expect(median([300, 200, 250])).toBe(250);
+  const t = stroopTrial(() => 0.9);
+  expect(t.word).not.toBe(t.ink);
+  expect(trend([{ kind: "reaction", at: 1, score: 300 }, { kind: "reaction", at: 2, score: 250 }], "lower")).toMatchObject({ good: true, avg: 300 });
+});
+
+test("reminder ics repeats daily", () => {
+  const ics = reminderIcs("21:30", "https://x", new Date(2026, 11, 3));
+  expect(ics).toContain("DTSTART:20261203T213000");
+  expect(ics).toContain("RRULE:FREQ=DAILY");
+});
+
+test("week summary counts marked days out of 7", () => {
+  const end = new Date(2026, 11, 3);
+  const w = weekSummary([{ date: "2026-12-03", tags: [], savedAt: 0, sleepHours: 6, bedtime: 3 }, { date: "2026-12-01", tags: [], savedAt: 0, bedtime: 3 }], [], end);
+  expect(w.count).toBe(2);
+  expect(w.type.name).toBe("Ночная сова");
+});

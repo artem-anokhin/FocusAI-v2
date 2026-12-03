@@ -55,11 +55,22 @@ export async function seedDemo(days = 23) {
   });
   const recent = (n: number) => Array.from({ length: n }, (_, i) => dayKey(addDays(today, -i - 1)));
   await db.habits.bulkAdd([
-    { title: "Стакан воды утром", createdAt: now, log: [dayKey(today), ...recent(5)] },
-    { title: "10 минут прогулки", createdAt: now, log: [dayKey(today), ...recent(3)] },
-    { title: "Экран off в 00:00", createdAt: now, log: recent(2) },
+    { title: "Лечь до 00:30", createdAt: now, log: recent(6).filter((_, i) => i % 3 !== 1) },
+    { title: "10 минут без телефона перед сном", createdAt: now, log: recent(6).filter((_, i) => i % 2 === 0) },
+    { title: "Вода утром", createdAt: now, log: [dayKey(today), ...recent(6).filter((_, i) => i !== 2)] },
   ]);
-  await db.goals.add({ wish: "Ходить в зал 2 раза в неделю", outcome: "Больше энергии и меньше тревоги", obstacle: "После пар нет сил", plan: "Если после пар нет сил, то иду хотя бы на 20 минут лёгкой тренировки", createdAt: now });
+  await db.goals.add({
+    wish: "Ходить в зал 2 раза в неделю",
+    outcome: "Больше энергии и меньше стресса к сессии",
+    obstacle: "После работы нет сил, откладываю",
+    plan: "Если после пар нет сил — то иду хотя бы на 20 минут",
+    steps: [
+      { text: "Выбрать зал рядом с вузом", done: true },
+      { text: "Выбрать один день — четверг", done: true },
+      { text: "Сходить один раз на 20 минут", done: false },
+    ],
+    createdAt: now,
+  });
   await db.notes.bulkAdd([
     { at: now - 864e5, text: "Прогулка после пар реально помогла" },
     { at: Math.max(new Date().setHours(0, 5), now - 4 * 3600e3), text: "опять лёг в три, весь день как варёный" },
