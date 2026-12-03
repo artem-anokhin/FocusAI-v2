@@ -19,7 +19,7 @@ export default function Focus() {
         <label htmlFor="task" className="kicker mb-2 block">
           Что делаешь?
         </label>
-        <input id="task" className="field font-bold" style={{ border: 0, fontSize: 16, borderRadius: 14 }} placeholder="Конспект по статистике" value={task} onChange={(e) => setTask(e.target.value)} />
+        <input id="task" className="field font-bold" style={{ border: 0, fontSize: 16, borderRadius: 14, background: "var(--input-bg)" }} placeholder="Конспект по статистике" value={task} onChange={(e) => setTask(e.target.value)} />
       </Card>
       <Card>
         <h3>Сколько минут</h3>

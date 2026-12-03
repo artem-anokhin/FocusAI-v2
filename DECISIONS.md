@@ -1,3 +1,17 @@
 # Decisions
 - Extra dev deps only for testing: fake-indexeddb (Dexie in Vitest), @axe-core/playwright (a11y check); eslint-config-next for lint.
 - Static export is served by a tiny no-deps scripts/serve.mjs for e2e and screenshots.
+- Chips, icon buttons and list rows are at least 44px tall, so a few are taller than in the mockups.
+- Say has no tab bar (as in the mockup); you leave it with the back button.
+- Replies in Say are rule-based hints, not AI: the handoff lists no chat endpoint.
+- "Пропустить" on Welcome goes to the quick path (09 → 10).
+- The warmup Stroop is available before consent; its result isn't saved without consent.
+- If the consent toggle is left off, the app keeps working but saves nothing.
+- /dev/seed fills demo data, used for screenshots and the axe checks.
+- The saxaul plant unlocks after a finished experiment (the other plants unlock by days marked).
+- Minutka stores energy/tension as relative deltas (−1/0/1); discoveries use them as outcomes.
+- The history calendar shows 14 days at a time, with paging.
+- Some tokens are darker than in the mockups so text contrast is ≥4.5:1 (D: muted, eyebrow, blue card, dark accent; B: eyebrow). scripts/contrast.mjs checks this.
+- Buttons and inputs on coloured cards use --on-dark-bg/--input-bg so the dark themes don't show white blocks.
+- The AI client strips the name and checks crisis words before any request; it ignores answers whose cardId isn't in the knowledge base.
+- Settings → "Сейчас я" offers two options to fit one row, as in the mockup.

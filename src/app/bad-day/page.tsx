@@ -62,7 +62,7 @@ export default function BadDay() {
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2">
           {["111", "150"].map((n) => (
-            <a key={n} href={`tel:${n}`} className="btn small" style={{ background: "#fff", color: "#1B2B4B", boxShadow: "none", border: 0 }}>
+            <a key={n} href={`tel:${n}`} className="btn small" style={{ background: "var(--on-dark-bg)", color: "var(--on-dark-ink)", boxShadow: "none", border: 0 }}>
               {n}
             </a>
           ))}

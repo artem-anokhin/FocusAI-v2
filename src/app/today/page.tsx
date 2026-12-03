@@ -62,7 +62,7 @@ export default function Today() {
           Минутка · 1 мин
         </p>
         <h3 style={{ fontSize: 20, margin: "6px 0 14px" }}>{doneToday ? "День отмечен. Спасибо!" : "Как прошёл день?"}</h3>
-        <Link href="/minutka/" className="btn" style={{ background: "#fff", color: "#1b2b4b", padding: 13, boxShadow: "none" }}>
+        <Link href="/minutka/" className="btn" style={{ background: "var(--on-dark-bg)", color: "var(--on-dark-ink)", padding: 13, boxShadow: "none" }}>
           {doneToday ? "Поправить" : "Отметить"}
         </Link>
       </Card>

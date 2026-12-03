@@ -28,7 +28,7 @@ export default function Welcome() {
         <label htmlFor="sprout" className="kicker mb-2 block">
           Как назовём росток?
         </label>
-        <input id="sprout" className="field font-bold" style={{ fontSize: 16, border: 0, background: "var(--card-bg)", borderRadius: 14 }} placeholder="Фоку" value={draft.plantName} onChange={(e) => update({ plantName: e.target.value })} />
+        <input id="sprout" className="field font-bold" style={{ fontSize: 16, border: 0, background: "var(--input-bg)", borderRadius: 14 }} placeholder="Фоку" value={draft.plantName} onChange={(e) => update({ plantName: e.target.value })} />
       </div>
       <Button href="/onboarding/intro/">Дальше</Button>
       <Button ghost small href="/me/tests/?run=stroop">

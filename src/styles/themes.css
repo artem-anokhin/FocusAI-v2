@@ -508,3 +508,8 @@
 
 :root { --low-ink: #c2185b; --low-bg: #fde8ec; --low-title: #a63e66; }
 [data-mode="dark"] { --low-ink: #ff9cbc; --low-bg: #3a1e2b; --low-title: #ff9cbc; }
+:root { --on-dark-bg: #ffffff; --on-dark-ink: #1b2b4b; --input-bg: #ffffff; }
+[data-mode="dark"] { --on-dark-bg: #0f2240; --on-dark-ink: #f2f6ff; --input-bg: #1c3560; }
+[data-theme="a"][data-mode="dark"] { --on-dark-bg: #1a1530; --input-bg: rgba(255, 255, 255, 0.1); }
+[data-theme="b"][data-mode="dark"] { --on-dark-bg: #ffffff; --on-dark-ink: #111111; --input-bg: #3d372b; }
+[data-theme="c"][data-mode="dark"] { --on-dark-bg: #1e3524; --input-bg: #2c3527; }

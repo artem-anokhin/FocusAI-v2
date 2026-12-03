@@ -88,7 +88,7 @@ export default function ExperimentPage() {
         <Card dark style={{ padding: 20 }}>
           <h3 style={{ fontSize: 18 }}>{ex.question}</h3>
           <div className="mt-3 grid grid-cols-2 gap-2" role="radiogroup" aria-label={ex.question}>
-            <button type="button" role="radio" aria-checked={answered === true} className="btn small" style={{ background: answered === true ? "#fff" : "rgba(255,255,255,.85)", color: "#1B2B4B", boxShadow: "none", border: 0 }} onClick={() => setDay(true)}>
+            <button type="button" role="radio" aria-checked={answered === true} className="btn small" style={{ background: "var(--on-dark-bg)", color: "var(--on-dark-ink)", boxShadow: "none", border: 0 }} onClick={() => setDay(true)}>
               Да{answered === true ? " ✓" : ""}
             </button>
             <button type="button" role="radio" aria-checked={answered === false} className="btn small" style={{ background: answered === false ? "rgba(255,255,255,.35)" : "rgba(255,255,255,.12)", color: "var(--dark-ink)", boxShadow: "none", border: 0 }} onClick={() => setDay(false)}>
