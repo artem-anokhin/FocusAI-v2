@@ -84,7 +84,7 @@ export default function Focus() {
         </div>
         <Toggle on={aside} onChange={setAside} label="Телефон в сторону" />
       </Card>
-      <button type="button" className="btn ghost small self-start" onClick={invite}>
+      <button type="button" className="note inline-flex min-h-11 cursor-pointer items-center gap-1.5 self-center border-0 bg-transparent font-semibold underline" style={{ fontFamily: "inherit" }} onClick={invite}>
         <Users size={16} aria-hidden /> Учиться вместе · ссылка
       </button>
       {msg && (
@@ -94,7 +94,7 @@ export default function Focus() {
       )}
       <div className="flex-1" />
       <Button href={`/focus/run/?${params()}`}>Начать · {min} минут</Button>
-      <Button href={`/focus/run/?${params({ sec: "30" })}`} ghost>
+      <Button href={`/focus/run/?${params({ sec: "30" })}`} ghost small>
         Старт за 30 секунд
       </Button>
     </Screen>
