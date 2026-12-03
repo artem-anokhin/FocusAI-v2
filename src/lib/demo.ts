@@ -1,0 +1,90 @@
+import { db, giveConsent, saveSettings } from "./db";
+import { addDays, dayKey } from "./dates";
+import type { Checkin } from "./types";
+import type { Draft } from "./onboarding";
+import { emptyWheel } from "./spheres";
+
+/** Demo data for screenshots and team demos ("данные условные"). */
+export async function seedDemo(days = 23) {
+  await db.delete();
+  await db.open();
+  await giveConsent({ version: 1, ai: true });
+  await saveSettings({ theme: "d", mode: "system" });
+  const wheel = { sleep: 4, food: 6, caffeine: 5, state: 5, activity: 3, study: 7, rest: 3 };
+  const now = Date.now();
+  await db.meta.put({
+    key: "profile",
+    value: { name: "Артём", status: "учусь + работаю", facts: ["2 курс, IT", "работаю по вечерам"], goals: ["высыпаться", "сдать сессию"], wheel, who5: 44, pss4: 11, readiness: 7, need: "rest", plan: ["Минутка вечером", "Ложиться до 00:30", "Тихий заход перед парой"], createdAt: now - days * 864e5 },
+  });
+  await db.meta.put({ key: "startMap", value: { wheel, who5: 44, pss4: 11, readiness: 7, at: now - days * 864e5 } });
+  const today = new Date();
+  const rows: Checkin[] = [];
+  for (let i = days; i >= 1; i--) {
+    if (i === 5 || i === 12) continue;
+    const d = addDays(today, -i);
+    const good = (i * 7) % 3 !== 0;
+    const sleepHours = good ? 7 + (i % 2) : 5 + (i % 2) * 0.5;
+    const coffeeLate = i % 4 === 0;
+    const walk = i % 3 !== 1;
+    rows.push({
+      date: dayKey(d),
+      energy: good ? 1 : i % 2 ? 0 : -1,
+      tension: coffeeLate ? 1 : walk ? -1 : 0,
+      bedtime: good ? 1 : 3,
+      tags: [...(good ? [] : ["#недосып"]), ...(coffeeLate ? ["#кофе после 18"] : []), ...(walk ? ["#прогулка"] : []), ...(i % 5 === 0 ? ["#контрольная"] : [])],
+      sleepHours,
+      meals: 2 + (i % 2),
+      coffee: coffeeLate ? 3 : 1,
+      water: 4 + (i % 3),
+      moved: walk,
+      studyLoad: i % 5 === 0 ? 1 : 0,
+      rest: walk ? 1 : 0,
+      states: good ? ["спокойно"] : ["тревожно", "рассеянно"],
+      savedAt: d.getTime(),
+    });
+  }
+  await db.checkins.bulkPut(rows);
+  const exStart = addDays(today, -3);
+  await db.experiments.add({
+    title: "Ложиться до 00:30",
+    question: "Вчера лёг до 00:30?",
+    discoveryId: "sleep-energy",
+    startDate: dayKey(exStart),
+    days: { [dayKey(exStart)]: true, [dayKey(addDays(exStart, 1))]: true, [dayKey(addDays(exStart, 2))]: false },
+    status: "active",
+  });
+  const recent = (n: number) => Array.from({ length: n }, (_, i) => dayKey(addDays(today, -i - 1)));
+  await db.habits.bulkAdd([
+    { title: "Стакан воды утром", createdAt: now, log: [dayKey(today), ...recent(5)] },
+    { title: "10 минут прогулки", createdAt: now, log: [dayKey(today), ...recent(3)] },
+    { title: "Экран off в 00:00", createdAt: now, log: recent(2) },
+  ]);
+  await db.goals.add({ wish: "Ходить в зал 2 раза в неделю", outcome: "Больше энергии и меньше тревоги", obstacle: "После пар нет сил", plan: "Если после пар нет сил, то иду хотя бы на 20 минут лёгкой тренировки", createdAt: now });
+  await db.notes.bulkAdd([
+    { at: now - 3600e3, text: "Сегодня тяжело собраться, много пар и контрольная завтра" },
+    { at: now - 864e5, text: "Прогулка после пар реально помогла" },
+  ]);
+  await db.tests.bulkAdd([
+    ...[312, 298, 305, 287, 281].map((score, i) => ({ kind: "reaction" as const, at: now - (5 - i) * 864e5, score })),
+    ...[78, 82, 85].map((score, i) => ({ kind: "stroop" as const, at: now - (3 - i) * 864e5, score })),
+    ...[5, 6, 6].map((score, i) => ({ kind: "sequence" as const, at: now - (3 - i) * 864e5, score })),
+  ]);
+  await db.focus.bulkAdd([
+    { at: now - 864e5, minutes: 25, done: true },
+    { at: now - 2 * 864e5, minutes: 15, done: true },
+  ]);
+}
+
+export const demoDraft = (): Partial<Draft> => ({
+  story: "Я на втором курсе, учусь на IT и по вечерам работаю. Сплю часов по пять, ложусь после двух. Пью много кофе. Хочу высыпаться и нормально сдать сессию, и вернуться в зал.",
+  status: "учусь + работаю",
+  facts: ["2 курс, IT", "работаю по вечерам", "сплю ~5 ч, ложусь после 2"],
+  goals: ["высыпаться", "сдать сессию", "вернуться в зал"],
+  storyWheel: { sleep: 3, caffeine: 4, study: 7 },
+  wheel: { ...emptyWheel(), sleep: 4, food: 6, caffeine: 5, state: 5, activity: 3, study: 7, rest: 3 },
+  touched: ["sleep", "food", "caffeine", "state", "activity", "study", "rest"],
+  question: "Работа по вечерам — каждый день или несколько раз в неделю?",
+  who5: [2, 2, 2, 2, 3],
+  pss4: [3, 1, 2, 3],
+  readiness: 7,
+});

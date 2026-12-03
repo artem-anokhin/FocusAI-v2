@@ -1,0 +1,111 @@
+import Dexie, { liveQuery, type Table } from "dexie";
+import { useEffect, useState } from "react";
+import { THEME_CACHE_KEY } from "./theme";
+import type { Checkin, Consent, Experiment, FocusSession, Goal, Habit, Note, Profile, Settings, StartMap, TestResult } from "./types";
+import { DEFAULT_SETTINGS } from "./types";
+
+type Meta = { key: "profile"; value: Profile } | { key: "consent"; value: Consent } | { key: "settings"; value: Settings } | { key: "startMap"; value: StartMap };
+type MetaKey = Meta["key"];
+type MetaValue<K extends MetaKey> = Extract<Meta, { key: K }>["value"];
+
+class FocusDB extends Dexie {
+  meta!: Table<Meta, MetaKey>;
+  checkins!: Table<Checkin, string>;
+  notes!: Table<Note, number>;
+  experiments!: Table<Experiment, number>;
+  habits!: Table<Habit, number>;
+  goals!: Table<Goal, number>;
+  tests!: Table<TestResult, number>;
+  focus!: Table<FocusSession, number>;
+  constructor() {
+    super("focusai");
+    this.version(1).stores({
+      meta: "key",
+      checkins: "date",
+      notes: "++id, at",
+      experiments: "++id, status, startDate",
+      habits: "++id",
+      goals: "++id",
+      tests: "++id, kind, at",
+      focus: "++id, at",
+    });
+  }
+}
+
+export const db = new FocusDB();
+export const TABLES = ["meta", "checkins", "notes", "experiments", "habits", "goals", "tests", "focus"] as const;
+
+export class ConsentRequired extends Error {
+  constructor() {
+    super("Nothing is stored before consent");
+  }
+}
+
+export async function getMeta<K extends MetaKey>(key: K): Promise<MetaValue<K> | undefined> {
+  return (await db.meta.get(key))?.value as MetaValue<K> | undefined;
+}
+export const hasConsent = async () => !!(await getMeta("consent"));
+
+/** Every write goes through here: nothing is stored before consent. */
+export async function write<T>(fn: () => Promise<T>): Promise<T> {
+  if (!(await hasConsent())) throw new ConsentRequired();
+  return fn();
+}
+
+export async function giveConsent(c: Omit<Consent, "at">) {
+  await db.meta.put({ key: "consent", value: { ...c, at: Date.now() } });
+}
+
+export const setMeta = <K extends MetaKey>(key: K, value: MetaValue<K>) => write(() => db.meta.put({ key, value } as Meta));
+
+export async function saveSettings(patch: Partial<Settings>) {
+  const cur = (await getMeta("settings")) ?? DEFAULT_SETTINGS;
+  const next = { ...cur, ...patch };
+  await setMeta("settings", next);
+  localStorage.setItem(THEME_CACHE_KEY, JSON.stringify({ theme: next.theme, mode: next.mode }));
+  return next;
+}
+
+export const saveCheckin = (c: Checkin) => write(() => db.checkins.put(c));
+export const addNote = (n: Note) => write(() => db.notes.add(n));
+
+const EXPORT_VERSION = 1;
+export type ExportFile = { app: "focusai"; version: number; exportedAt: number; data: Record<(typeof TABLES)[number], unknown[]> };
+
+export async function exportAll(): Promise<ExportFile> {
+  const data = {} as ExportFile["data"];
+  for (const t of TABLES) data[t] = await db.table(t).toArray();
+  return { app: "focusai", version: EXPORT_VERSION, exportedAt: Date.now(), data };
+}
+
+export async function importAll(file: unknown) {
+  const f = file as ExportFile;
+  if (!f || f.app !== "focusai" || f.version !== EXPORT_VERSION || typeof f.data !== "object") throw new Error("Это не файл FocusAI");
+  const meta = (f.data.meta ?? []) as Meta[];
+  if (!meta.some((m) => m.key === "consent")) throw new Error("В файле нет согласия");
+  await db.transaction("rw", TABLES.map((t) => db.table(t)), async () => {
+    for (const t of TABLES) {
+      await db.table(t).clear();
+      const rows = f.data[t];
+      if (Array.isArray(rows)) await db.table(t).bulkPut(rows);
+    }
+  });
+}
+
+export async function deleteAll() {
+  await db.transaction("rw", TABLES.map((t) => db.table(t)), async () => {
+    for (const t of TABLES) await db.table(t).clear();
+  });
+  localStorage.removeItem(THEME_CACHE_KEY);
+}
+
+/** Live query hook (no extra deps). `undefined` while loading. */
+export function useLive<T>(query: () => Promise<T>, deps: unknown[] = []): T | undefined {
+  const [value, setValue] = useState<T>();
+  useEffect(() => {
+    const sub = liveQuery(query).subscribe({ next: setValue, error: () => {} });
+    return () => sub.unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+  return value;
+}

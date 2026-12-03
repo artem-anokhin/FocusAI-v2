@@ -1,0 +1,52 @@
+import type { Wheel } from "./spheres";
+import type { ThemeId, Mode } from "./theme";
+
+export type Delta = -1 | 0 | 1;
+export const BEDTIMES = ["до 23", "23–00", "00–02", "после 2"] as const;
+export const STATES = ["спокойно", "мотивирован", "тревожно", "рассеянно", "вымотан", "перегружен"] as const;
+export const DEFAULT_TAGS = ["#недосып", "#контрольная", "#много пар", "#спорт", "#прогулка", "#кофе после 18"] as const;
+
+/** One Minutka per day. Optional fields mean "skipped". */
+export type Checkin = {
+  date: string;
+  energy?: Delta;
+  tension?: Delta;
+  bedtime?: 0 | 1 | 2 | 3;
+  tags: string[];
+  sleepHours?: number;
+  meals?: number;
+  coffee?: number;
+  water?: number;
+  states?: string[];
+  moved?: boolean;
+  studyLoad?: Delta;
+  rest?: Delta;
+  savedAt: number;
+};
+
+export type Note = { id?: number; at: number; text: string; crisis?: boolean; aiDraft?: string };
+export type Experiment = { id?: number; title: string; question: string; discoveryId?: string; startDate: string; days: Record<string, boolean>; status: "active" | "done" | "stopped" };
+export type Habit = { id?: number; title: string; createdAt: number; log: string[]; archived?: boolean };
+export type Goal = { id?: number; wish: string; outcome: string; obstacle: string; plan: string; createdAt: number; done?: boolean };
+export type TestKind = "reaction" | "stroop" | "sequence";
+export type TestResult = { id?: number; kind: TestKind; at: number; score: number };
+export type FocusSession = { id?: number; at: number; minutes: number; done: boolean };
+
+export type Profile = {
+  name?: string;
+  status?: string;
+  story?: string;
+  facts: string[];
+  goals: string[];
+  wheel: Wheel;
+  who5?: number;
+  pss4?: number;
+  readiness?: number;
+  need?: string;
+  plan: string[];
+  createdAt: number;
+};
+export type StartMap = { wheel: Wheel; who5?: number; pss4?: number; readiness?: number; at: number };
+export type Consent = { at: number; version: number; ai: boolean };
+export type Settings = { theme: ThemeId; mode: Mode; plant: string; background: string; showAll: boolean };
+export const DEFAULT_SETTINGS: Settings = { theme: "d", mode: "system", plant: "sprout", background: "sky", showAll: false };

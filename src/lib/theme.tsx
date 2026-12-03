@@ -26,8 +26,8 @@ export function ThemeProvider({ children, initial, onChange }: Props) {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sync from persisted settings
-    if (initial) setState(initial);
-  }, [initial]);
+    if (initial?.theme && initial.mode) setState({ theme: initial.theme, mode: initial.mode });
+  }, [initial?.theme, initial?.mode]);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
