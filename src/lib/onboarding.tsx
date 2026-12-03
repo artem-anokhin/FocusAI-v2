@@ -1,10 +1,17 @@
 "use client";
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { emptyWheel, type SphereId, type Wheel } from "./spheres";
 
 /** Onboarding draft lives in memory only — nothing is stored before consent (screen 08). */
 export type Draft = {
+  plantName: string;
   story: string;
+  name?: string;
+  items: { label: string; value: string }[];
+  ai: boolean;
+  questions: { field: string; question: string; options: string[] }[];
+  answers: Record<string, string>;
+  quickTopic?: string;
   status?: string;
   facts: string[];
   goals: string[];
@@ -12,7 +19,6 @@ export type Draft = {
   storyWheel: Partial<Wheel>;
   wheel: Wheel;
   touched: SphereId[];
-  question?: string;
   who5: (number | null)[];
   pss4: (number | null)[];
   readiness: number | null;
@@ -20,7 +26,7 @@ export type Draft = {
   quick?: { hard?: string; want?: string };
 };
 
-export const emptyDraft = (): Draft => ({ story: "", facts: [], goals: [], storyWheel: {}, wheel: emptyWheel(), touched: [], who5: [null, null, null, null, null], pss4: [null, null, null, null], readiness: null, plan: [] });
+export const emptyDraft = (): Draft => ({ plantName: "", items: [], ai: false, questions: [], answers: {}, story: "", facts: [], goals: [], storyWheel: {}, wheel: emptyWheel(), touched: [], who5: [null, null, null, null, null], pss4: [null, null, null, null], readiness: null, plan: [] });
 
 type Ctx = { draft: Draft; update: (p: Partial<Draft> | ((d: Draft) => Partial<Draft>)) => void; reset: () => void };
 const OnbCtx = createContext<Ctx | null>(null);
@@ -36,6 +42,15 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     [draft],
   );
   return <OnbCtx.Provider value={value}>{children}</OnbCtx.Provider>;
+}
+
+/** `?demo=1` fills the draft with example data (screenshots, team demo). */
+export function useDemoDraft(fill: () => Partial<Draft>) {
+  const { draft, update } = useOnboarding();
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("demo") && !draft.story) update(fill());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 }
 
 export function useOnboarding() {

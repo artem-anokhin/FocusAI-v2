@@ -31,9 +31,11 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 :focus-visible {
@@ -41,6 +43,7 @@ a {
   outline-offset: 2px;
 }
 
+@layer components {
 .screen {
   position: relative;
   box-sizing: border-box;
@@ -148,7 +151,7 @@ a {
   box-sizing: border-box;
   width: 100%;
   min-height: 48px;
-  padding: var(--btn-pad);
+  padding: var(--btn-pad) 12px;
   border: var(--btn-border);
   border-radius: var(--btn-radius);
   background: var(--btn-bg);
@@ -274,11 +277,21 @@ a.chip {
   white-space: nowrap;
 }
 
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+  .slider-row:focus-within {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 8px;
   }
 }

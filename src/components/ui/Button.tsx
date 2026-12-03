@@ -5,7 +5,7 @@ type Props = { children: ReactNode; href?: string; ghost?: boolean; small?: bool
 
 export function Button({ children, href, ghost, small, className = "", type = "button", ...rest }: Props) {
   const cls = `btn ${ghost ? "ghost" : ""} ${small ? "small" : ""} ${className}`;
-  if (href)
+  if (href && !rest.disabled)
     return (
       <Link href={href} className={cls}>
         {children}

@@ -11,7 +11,7 @@ function pt(i: number, n: number, r: number) {
 }
 const poly = (pts: (readonly [number, number])[]) => pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
 
-export function Radar({ axes, max = 10, size = 320, low = 4, compare, mini, title }: Props) {
+export function Radar({ axes, max = 10, size = 340, low = 4, compare, mini, title }: Props) {
   const n = axes.length;
   const label = title ?? `Радар: ${axes.map((a) => `${a.label.toLowerCase()} ${a.value}`).join(", ")}`;
   if (mini) {
@@ -26,7 +26,7 @@ export function Radar({ axes, max = 10, size = 320, low = 4, compare, mini, titl
   const rings = [1, 2, 3, 4, 5].map((k) => poly(axes.map((_, i) => pt(i, n, (R * k) / 5))));
   const val = axes.map((a, i) => pt(i, n, (R * Math.max(0, Math.min(max, a.value))) / max));
   return (
-    <svg viewBox="-30 0 380 300" width={size} height={(size * 300) / 380} role="img" aria-label={label}>
+    <svg viewBox="-10 0 340 300" width={size} height={(size * 300) / 340} className="max-w-full" role="img" aria-label={label}>
       {rings.map((p, k) => (
         <polygon key={k} points={p} fill="none" stroke="var(--line)" strokeWidth={1} />
       ))}
@@ -52,7 +52,16 @@ export function Radar({ axes, max = 10, size = 320, low = 4, compare, mini, titl
         return (
           <g key={a.label}>
             <text x={x.toFixed(1)} y={(y + (y > CY ? 12 : 0)).toFixed(1)} textAnchor={anchor} fontFamily="inherit" fontSize={11} fontWeight={700} fill={isLow ? "var(--low-ink)" : "var(--ink)"}>
-              {a.label} {a.value}
+              {anchor !== "middle" && a.label.length > 10 && a.label.includes(" ") ? (
+                <>
+                  <tspan x={x.toFixed(1)}>{a.label.split(" ")[0]}</tspan>
+                  <tspan x={x.toFixed(1)} dy={13}>
+                    {a.label.split(" ").slice(1).join(" ")} {a.value}
+                  </tspan>
+                </>
+              ) : (
+                `${a.label} ${a.value}`
+              )}
             </text>
             {isLow && <circle cx={vx.toFixed(1)} cy={vy.toFixed(1)} r={5} fill="#f08fa8" stroke="var(--card-bg)" strokeWidth={2} />}
           </g>

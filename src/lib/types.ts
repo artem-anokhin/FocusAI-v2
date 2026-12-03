@@ -44,6 +44,7 @@ export type Profile = {
   readiness?: number;
   need?: string;
   plan: string[];
+  plantName?: string;
   createdAt: number;
 };
 export type StartMap = { wheel: Wheel; who5?: number; pss4?: number; readiness?: number; at: number };

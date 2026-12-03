@@ -87,3 +87,14 @@ describe("crisis", () => {
     expect(hasCrisisWording("Устал, хочу спать")).toBe(false);
   });
 });
+
+import { parseStoryLocal } from "@/lib/parseStory";
+test("local story parser takes only clear facts", () => {
+  const p = parseStoryLocal("Меня зовут Артём, учусь на втором курсе и работаю. Сплю часов 5–6, засиживаемся до ночи. Хочу ходить в зал, но руки не доходят.");
+  expect(p.name).toBe("Артём");
+  expect(p.items.find((i) => i.label === "Кто ты")?.value).toBe("Артём · 2 курс · учёба + работа");
+  expect(p.items.find((i) => i.label === "Сон · факт")?.value).toMatch(/5–6/);
+  expect(p.goals[0]).toMatch(/ходить в зал/);
+  expect(p.storyWheel.activity).toBe(3);
+  expect(p.ai).toBe(false);
+});
