@@ -54,3 +54,12 @@ test("gift only on unlock days, tip stable within a day", () => {
   expect(tipOfDay(new Date(2026, 0, 5, 9)).id).toBe(tipOfDay(new Date(2026, 0, 5, 22)).id);
   expect(tipOfDay(new Date(2026, 0, 5)).id).not.toBe(tipOfDay(new Date(2026, 0, 6)).id);
 });
+
+import { chapterSummary } from "@/lib/chapter";
+test("chapter compares first and last 7 marked days", () => {
+  const rows = Array.from({ length: 14 }, (_, i) => ({ date: `2026-01-${String(i + 1).padStart(2, "0")}`, tags: [], savedAt: 0, sleepHours: i < 7 ? 5 : 7, energy: (i < 7 ? 0 : 1) as 0 | 1 }));
+  const s = chapterSummary(rows);
+  expect(s.sleep).toEqual({ start: 5, now: 7 });
+  expect(s.energy).toEqual({ start: 0, now: 1 });
+  expect(chapterSummary(rows.slice(0, 10)).sleep.now).toBeUndefined();
+});

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Card, Chip, InsightsTabs, Screen } from "@/components/ui";
+import { BarChart, Card, Chip, InsightsTabs, Screen, Segmented } from "@/components/ui";
 import { Locked } from "@/components/Locked";
 import { useAppData } from "@/lib/hooks";
 import { addDays, dayKey, lastDays, WEEKDAYS } from "@/lib/dates";
@@ -22,7 +22,8 @@ export default function Stats() {
   const [page, setPage] = useState(0);
   const metric = METRICS[m];
   const by = new Map(app.checkins.map((c) => [c.date, c]));
-  const days14 = lastDays(14);
+  const [range, setRange] = useState<"14" | "30">("14");
+  const span = lastDays(Number(range));
   const hist = lastDays(14, addDays(new Date(), -14 * page));
 
   return (
@@ -41,17 +42,29 @@ export default function Stats() {
             ))}
           </div>
           <Card>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <h3 style={{ margin: 0 }}>{metric.title}</h3>
-              <span className="kicker">14 дней</span>
+              <Segmented label="Период" compact value={range} onChange={setRange} options={[{ value: "14", label: "14 дн." }, { value: "30", label: "30 дн." }]} className="flex-nowrap [&>button]:px-2.5 [&>button]:text-[12px]" />
             </div>
-            <div className="mt-3 flex h-[110px] items-end gap-[5px]" role="img" aria-label={`${metric.title} за 14 дней: ${days14.map((d) => metric.get(by.get(dayKey(d)) ?? { date: "", tags: [], savedAt: 0 }) ?? "нет").join(", ")}`}>
-              {days14.map((d) => {
-                const v = by.get(dayKey(d)) ? metric.get(by.get(dayKey(d))!) : undefined;
-                return <span key={dayKey(d)} className="flex-1 rounded-md" style={{ height: v == null ? "35%" : `${Math.max(8, (v / metric.max) * 100)}%`, background: v == null ? "var(--track)" : metric.good(v) ? "#4CC38A" : "#5B8DEF" }} />;
-              })}
+            <div className="mt-3">
+              <BarChart
+                key={`${m}-${range}`}
+                label={`${metric.title} за ${range} дней`}
+                values={span.map((d) => {
+                  const c = by.get(dayKey(d));
+                  return c ? metric.get(c) : undefined;
+                })}
+                labels={span.map((d) => String(d.getDate()))}
+                max={metric.max}
+                good={metric.good}
+                today={span.length - 1}
+              />
             </div>
-            <p className="mt-2">{metric.legend}. Серым — нет отметки.</p>
+            <p className="mt-2">
+              <span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: "var(--good)" }} />
+              {metric.legend} · <span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: "#5B8DEF" }} />
+              остальные · пунктир — нет отметки.
+            </p>
           </Card>
           <Card>
             <div className="flex items-center justify-between">

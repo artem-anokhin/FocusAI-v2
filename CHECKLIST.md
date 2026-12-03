@@ -27,12 +27,12 @@
 | 19 | Breathe 4–6: 1/3/5 min, animation, hints, sound | ☑ | cmp 23 |
 | 20 | Experiment: 7 days yes/no, compare, confirmed → instruction | ☑ | unit (experiments), cmp 17 |
 | 21 | Bad day recipe | ☑ | cmp 25 |
-| 22 | My instruction: list, statuses, sphere filter | ◐ | add «нужно ещё N дней» |
+| 22 | My instruction: list, statuses, sphere filter | ☑ | «Скоро … нужно ещё N дней» card; robust crawl |
 | 23 | Discovery screen: chart, «связано · N», AI with ID, source, experiment | ☑ | unit (ai), cmp 16 |
-| 24 | Week: type, 4 numbers, best day, start→now; stories + share card | ◐ | no stories, no share |
+| 24 | Week: type, 4 numbers, best day, start→now; stories + share card | ☑ | stories (5 cards, swipe/keys), share picture without personal data; screenshot |
 | 25 | Chapter summary on day 30 | ☐ | |
-| 26 | Stats: 14/30 days charts, calendar → Minutka | ◐ | add 30 days |
-| 27 | Library: search, topics, cards with source; record format; TODO up to 24 | ◐ | add sample/limits fields and TODOs |
+| 26 | Stats: 14/30 days charts, calendar → Minutka | ☑ | BarChart 14/30, axes, today; screenshot |
+| 27 | Library: search, topics, cards with source; record format; TODO up to 24 | ☑ | 19 records in 10 topics + format fields; TODO: 5 records to 24 only with checked sources |
 | 28 | Growth: 5 stages, what's open, no loss | ☑ | unit (unlocks), cmp 24 |
 | 29 | Unlock by days with a gift screen; «показать всё» | ☑ | unit (giftFor), screenshot /unlocked |
 | 30 | Tree mission, counter from config (stub) | ☐ | |
@@ -71,8 +71,8 @@
 | 15 Insights | ☑ | dark ☑ |
 | 16 Insight | ◐ | chart axes |
 | 17 Experiment | ☑ | |
-| 18 Week | ◐ | stories |
-| 19 Stats | ◐ | 30 days, today mark |
+| 18 Week | ☑ | |
+| 19 Stats | ☑ | |
 | 20 Library | ☑ | |
 | 21 Focus | ◐ | micro-steps; dark ☑ |
 | 22 Focus run | ☑ | |

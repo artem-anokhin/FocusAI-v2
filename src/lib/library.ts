@@ -1,5 +1,5 @@
 /** «Полка знаний»: short cards with sources. Plans, tips and AI answers must reference an existing card id. */
-export type Topic = "Сон" | "Кофеин" | "Питание и вода" | "Движение и стресс" | "Перерывы и телефон" | "Как работает FocusAI";
+export type Topic = "Сон" | "Кофеин" | "Питание" | "Вода" | "Активность" | "Стресс" | "Перерывы" | "Телефон" | "Привычки" | "Фокус" | "Как работает FocusAI";
 
 export type KnowledgeCard = {
   id: string;
@@ -8,7 +8,11 @@ export type KnowledgeCard = {
   summary: string;
   body: string[];
   tryThis?: string;
+  /** Level of evidence, in plain words. */
   evidence: string;
+  /** Sample and limitations: filled only from the checked source; empty means not checked yet. */
+  sample?: string;
+  limits?: string;
   sources: { name: string; url: string }[];
 };
 
@@ -80,7 +84,7 @@ export const CARDS: KnowledgeCard[] = [
   },
   {
     id: "breakfast",
-    topic: "Питание и вода",
+    topic: "Питание",
     title: "Завтрак и внимание",
     summary: "У школьников и подростков завтрак связан с лучшим вниманием утром. Для взрослых данных меньше.",
     body: [
@@ -96,7 +100,7 @@ export const CARDS: KnowledgeCard[] = [
   },
   {
     id: "water",
-    topic: "Питание и вода",
+    topic: "Вода",
     title: "Вода и концентрация",
     summary: "Мета-анализ: заметное ухудшение мышления связано с потерей жидкости около 2% массы тела, сильнее всего страдает внимание.",
     body: [
@@ -112,7 +116,7 @@ export const CARDS: KnowledgeCard[] = [
   },
   {
     id: "exercise",
-    topic: "Движение и стресс",
+    topic: "Активность",
     title: "Движение и ясная голова",
     summary: "Мета-анализ 79 исследований: разовая физическая активность связана с небольшой, но стабильной пользой для мышления.",
     body: [
@@ -128,7 +132,7 @@ export const CARDS: KnowledgeCard[] = [
   },
   {
     id: "stress",
-    topic: "Движение и стресс",
+    topic: "Стресс",
     title: "Острый стресс и рабочая память",
     summary: "Мета-анализ: острый стресс связан со снижением рабочей памяти и гибкости мышления.",
     body: [
@@ -144,7 +148,7 @@ export const CARDS: KnowledgeCard[] = [
   },
   {
     id: "breathing",
-    topic: "Движение и стресс",
+    topic: "Стресс",
     title: "Медленное дыхание и настроение",
     summary: "Медленное дыхание связано со спокойным состоянием и меньшей тревогой. Исследования небольшие.",
     body: [
@@ -161,7 +165,7 @@ export const CARDS: KnowledgeCard[] = [
   },
   {
     id: "micro-breaks",
-    topic: "Перерывы и телефон",
+    topic: "Перерывы",
     title: "Короткие перерывы",
     summary: "Мета-анализ: перерывы до 10 минут связаны с бодростью и меньшей усталостью.",
     body: [
@@ -176,7 +180,7 @@ export const CARDS: KnowledgeCard[] = [
   },
   {
     id: "phone",
-    topic: "Перерывы и телефон",
+    topic: "Телефон",
     title: "Телефон на столе",
     summary: "В исследовании 2017 года телефон на столе был связан с худшим результатом в задачах. Повторить это удалось лишь частично.",
     body: [
@@ -193,7 +197,7 @@ export const CARDS: KnowledgeCard[] = [
   },
   {
     id: "focus-test",
-    topic: "Как работает FocusAI",
+    topic: "Фокус",
     title: "Что измеряет тест фокуса",
     summary: "Это короткий тест реакции PVT-B, он показывает твою бодрость в моменты измерения.",
     body: [
@@ -225,7 +229,7 @@ export const CARDS: KnowledgeCard[] = [
   },
   {
     id: "habits",
-    topic: "Как работает FocusAI",
+    topic: "Привычки",
     title: "Как складываются привычки",
     summary: "В исследовании Лэлли привычка формировалась в типичном случае за 66 дней (медиана; от 18 до 254), а один пропуск её не ломал.",
     body: [
@@ -241,7 +245,7 @@ export const CARDS: KnowledgeCard[] = [
   },
   {
     id: "if-then",
-    topic: "Как работает FocusAI",
+    topic: "Привычки",
     title: "Планы «если — то»",
     summary: "Мета-анализ 94 исследований: планы вида «если…, то…» помогают достигать целей (d = 0,65).",
     body: [
@@ -273,7 +277,7 @@ export const CARDS: KnowledgeCard[] = [
   },
   {
     id: "stroop",
-    topic: "Как работает FocusAI",
+    topic: "Фокус",
     title: "Что измеряет «Цвет и слово»",
     summary: "Тест основан на эффекте Струпа: он показывает, как ты удерживаешь внимание и сдерживаешь автоматическую реакцию.",
     body: [
@@ -291,7 +295,7 @@ export const CARDS: KnowledgeCard[] = [
   },
   {
     id: "memory-span",
-    topic: "Как работает FocusAI",
+    topic: "Фокус",
     title: "Что измеряет «Запомни порядок»",
     summary: "Тест показывает, сколько элементов ты удерживаешь в кратковременной памяти. У людей это обычно около 4 блоков.",
     body: [
@@ -307,7 +311,7 @@ export const CARDS: KnowledgeCard[] = [
   },
   {
     id: "woop",
-    topic: "Как работает FocusAI",
+    topic: "Привычки",
     title: "WOOP: желание, препятствие, план",
     summary: "Метод из четырёх шагов связан с лучшим достижением целей. Эффект небольшой или умеренный, исследований немного.",
     body: [
@@ -324,7 +328,9 @@ export const CARDS: KnowledgeCard[] = [
   },
 ];
 
-export const TOPICS: Topic[] = ["Сон", "Кофеин", "Питание и вода", "Движение и стресс", "Перерывы и телефон", "Как работает FocusAI"];
+export const TOPICS: Topic[] = ["Сон", "Кофеин", "Питание", "Вода", "Активность", "Стресс", "Перерывы", "Телефон", "Привычки", "Фокус", "Как работает FocusAI"];
+/** TODO: the base should reach 24 records; the missing ones are added only with a checked source, never invented. */
+export const KB_TARGET = 24;
 export const cardById = (id: string) => CARDS.find((c) => c.id === id);
 export const cardExists = (id: string) => CARDS.some((c) => c.id === id);
 export function searchCards(q: string) {

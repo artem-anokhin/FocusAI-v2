@@ -412,3 +412,13 @@ a.chip {
 .bud-glow { transform-box: view-box; transform-origin: 0 0; animation: glow 2.4s var(--ease-in-out) 600ms infinite alternate; }
 @keyframes petal { from { transform: scale(0.2, 0.35); opacity: 0; } }
 @keyframes glow { to { transform: scale(1.08); opacity: 0.7; } }
+.bar { transform-origin: bottom; animation: grow var(--dur-3) var(--ease-out) backwards; }
+@keyframes grow { from { transform: scaleY(0); } }
+.stories { animation: fade var(--dur-2) var(--ease-out); touch-action: pan-y; }
+.story-slide { animation: rise var(--dur-3) var(--ease-out); }
+.stories .st-k { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; }
+.stories .st-big { margin: 0; font-family: var(--font-head); font-size: 52px; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; color: #fff; }
+.stories .st-mid { margin: 0; font-family: var(--font-head); font-size: 26px; font-weight: 800; line-height: 1.2; color: #fff; }
+.stories .st-t { margin: 0; font-size: 16px; line-height: 1.45; color: #fff; }
+.scroll-row { scrollbar-width: none; }
+.scroll-row::-webkit-scrollbar { display: none; }

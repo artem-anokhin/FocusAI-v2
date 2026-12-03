@@ -1,5 +1,8 @@
 "use client";
-import { Card, InsightsTabs, Screen } from "@/components/ui";
+import { useState } from "react";
+import { Play } from "lucide-react";
+import { Card, CountUp, InsightsTabs, Screen } from "@/components/ui";
+import { WeekStories } from "@/components/WeekStories";
 import { useAppData } from "@/lib/hooks";
 import { db, useLive } from "@/lib/db";
 import { hoursText, weekSummary } from "@/lib/week";
@@ -11,6 +14,8 @@ export default function Week() {
   const w = weekSummary(app.checkins, focus);
   const range = lastDays(7);
   const start = app.startMap;
+  const [stories, setStories] = useState(false);
+  const disc = app.unlocked("discoveries") ? app.discoveries()[0] : undefined;
   const startSleep = app.profile?.facts.find((f) => f.startsWith("Сон"))?.split(": ")[1];
   return (
     <Screen tab="insights" gap={10}>
@@ -26,7 +31,7 @@ export default function Week() {
       </Card>
       <div className="grid grid-cols-2 gap-2.5">
         {[
-          ["Минуток", <>{w.count}<span key="s" className="text-[14px] text-muted-2">/7</span></>],
+          ["Минуток", <><CountUp to={w.count} /><span key="s" className="text-[14px] text-muted-2">/7</span></>],
           ["Сон в среднем", w.sleepAvg != null ? hoursText(Math.round(w.sleepAvg * 6) / 6) : "—"],
           ["Тихий заход", w.focusCount ? `${w.focusCount} · ${w.focusMinutes} м` : "—"],
           ["Лучший день", w.bestDay ?? "—"],
@@ -43,6 +48,23 @@ export default function Week() {
           <p style={{ color: "var(--ink)" }}>
             Сон: {startSleep ?? `${start.wheel.sleep}/10`} → {w.sleepAvg != null ? hoursText(Math.round(w.sleepAvg * 6) / 6) : "—"} · Минуток за неделю: {w.count} из 7
           </p>
+        </Card>
+      )}
+      {w.count > 0 && (
+        <button type="button" className="btn" onClick={() => setStories(true)}>
+          <Play size={18} aria-hidden /> Итоги недели
+        </button>
+      )}
+      {stories && (
+        <WeekStories
+          onClose={() => setStories(false)}
+          d={{ range: `${shortDate(range[0]!)} — ${shortDate(range[6]!)}`, count: w.count, type: w.type, sleepAvg: w.sleepAvg != null ? hoursText(Math.round(w.sleepAvg * 6) / 6) : undefined, bestDay: w.bestDay, focusCount: w.focusCount, focusMinutes: w.focusMinutes, discovery: disc && { text: disc.text, days: disc.days } }}
+        />
+      )}
+      {app.unlocked("chapter") && (
+        <Card href="/insights/chapter/" tint={3}>
+          <h3>Итоги главы</h3>
+          <p>30 дней: старт → сейчас, лучшие открытия</p>
         </Card>
       )}
       <p className="note">Без серий и штрафов: считаем дни с отметкой, а не подряд.</p>

@@ -11,3 +11,5 @@ export * from "./TabBar";
 export * from "./InsightsTabs";
 export * from "./Range";
 export { DrawCheck } from "./DrawCheck";
+export * from "./BarChart";
+export * from "./CountUp";

@@ -8,8 +8,8 @@ Ordered by importance. [ ] = open, [x] = fixed.
 4. [x] Finishing Minutka has no moment of joy: "+1 лист" is only a line of text.
 5. [ ] Growth (24): the ring is tiny, and the stages are a plain list; it doesn't feel like something grows.
 6. [ ] Insights (15): a long list of identical "НОВОЕ" cards, so new and old discoveries look the same; filter chips wrap ("Отдых" drops to its own row).
-7. [ ] Charts have no axis labels or clear legend: the Insight (16) bars and the Stats (19) bars don't mark today; the two bars on 16 look odd.
-8. [ ] Week (18) is a grid of small number tiles with weak hierarchy and no story; you can't share it.
+7. [x] Charts have no axis labels or clear legend: the Insight (16) bars and the Stats (19) bars don't mark today; the two bars on 16 look odd.
+8. [x] Week (18) is a grid of small number tiles with weak hierarchy and no story; you can't share it.
 9. [x] Today (11) has no daily tip, so the screen is the same every day; the Orb is tiny.
 10. [ ] Locked features and empty lists show only gray text: no illustration and no friendly explanation.
 11. [ ] Loading shows a blank screen for a moment, with no skeletons.

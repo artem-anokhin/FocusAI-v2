@@ -5,8 +5,8 @@ import { Search } from "lucide-react";
 import { Card, Chip, InsightsTabs, Screen, TopBar } from "@/components/ui";
 import { cardById, searchCards, TOPICS, type Topic } from "@/lib/library";
 
-const SHORT: Record<Topic, string> = { Сон: "Сон", Кофеин: "Кофеин", "Питание и вода": "Еда и вода", "Движение и стресс": "Стресс", "Перерывы и телефон": "Перерывы", "Как работает FocusAI": "Как это работает" };
-const TINT: Record<Topic, number> = { Сон: 2, Кофеин: 1, "Питание и вода": 3, "Движение и стресс": 4, "Перерывы и телефон": 3, "Как работает FocusAI": 5 };
+const SHORT: Record<Topic, string> = { Сон: "Сон", Кофеин: "Кофеин", Питание: "Питание", Вода: "Вода", Активность: "Активность", Стресс: "Стресс", Перерывы: "Перерывы", Телефон: "Телефон", Привычки: "Привычки", Фокус: "Фокус", "Как работает FocusAI": "Как это работает" };
+const TINT: Record<Topic, number> = { Сон: 2, Кофеин: 1, Питание: 3, Вода: 5, Активность: 2, Стресс: 4, Перерывы: 3, Телефон: 1, Привычки: 2, Фокус: 5, "Как работает FocusAI": 5 };
 const minutes = (body: string[]) => Math.max(1, Math.round(body.join(" ").split(/\s+/).length / 120));
 
 export default function Library() {
@@ -47,6 +47,8 @@ export default function Library() {
         <Card>
           <h3 style={{ fontSize: 14 }}>Насколько надёжно</h3>
           <p>{card.evidence}</p>
+          {card.sample && <p>Выборка: {card.sample}</p>}
+          {card.limits && <p>Ограничения: {card.limits}</p>}
           <h3 className="mt-3" style={{ fontSize: 14 }}>
             Источники
           </h3>
@@ -74,7 +76,7 @@ export default function Library() {
         <span className="sr-only">Найти</span>
         <input className="min-h-11 flex-1 border-0 bg-transparent text-[14px] font-semibold text-ink" style={{ fontFamily: "inherit" }} placeholder="Найти: сон, кофе, стресс…" value={q} onChange={(e) => setQ(e.target.value)} type="search" />
       </label>
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Темы">
+      <div className="scroll-row -mx-5 flex gap-1.5 overflow-x-auto px-5 pb-1 [&>*]:flex-none" role="group" aria-label="Темы">
         <Chip on={!topic} onClick={() => setTopic(null)}>
           Все
         </Chip>
