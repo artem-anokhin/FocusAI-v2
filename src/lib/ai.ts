@@ -74,18 +74,48 @@ export async function dayDraft(texts: string[], fetchImpl?: typeof fetch): Promi
   if (texts.some(hasCrisisWording)) return { patch: {}, chips: [], ai: false };
   const r = await post<DraftAnswer>("day-draft", { texts: texts.map((t) => anonymize(t)) }, fetchImpl);
   if (!r?.chips?.length) return local;
-  const p = r.patch ?? {};
+  return { patch: cleanPatch(r.patch), chips: r.chips.slice(0, 5).map((c) => str(c, 40)), ai: true };
+}
+
+/** Only known fields with sane values pass; the model never writes anything else. */
+function cleanPatch(p: Partial<Checkin> = {}): Partial<Checkin> {
   const d = (v: unknown) => (v === -1 || v === 0 || v === 1 ? v : undefined);
+  const n = (v: unknown, lo: number, hi: number) => (typeof v === "number" && v >= lo && v < hi ? Math.round(v * 2) / 2 : undefined);
   const patch: Partial<Checkin> = {
-    sleepHours: typeof p.sleepHours === "number" && p.sleepHours > 0 && p.sleepHours < 16 ? p.sleepHours : undefined,
+    sleepHours: n(p.sleepHours, 1, 16),
     bedtime: [0, 1, 2, 3].includes(p.bedtime as number) ? p.bedtime : undefined,
-    coffee: typeof p.coffee === "number" && p.coffee >= 0 && p.coffee < 15 ? Math.round(p.coffee) : undefined,
+    coffee: n(p.coffee, 0, 15),
+    meals: n(p.meals, 0, 10),
+    water: n(p.water, 0, 20),
     energy: d(p.energy),
     tension: d(p.tension),
     moved: typeof p.moved === "boolean" ? p.moved : undefined,
   };
   for (const k of Object.keys(patch) as (keyof Checkin)[]) if (patch[k] === undefined) delete patch[k];
-  return { patch, chips: r.chips.slice(0, 5).map((c) => str(c, 40)), ai: true };
+  return patch;
+}
+
+export const ASKABLE = ["sleepHours", "bedtime", "coffee", "energy", "tension", "moved"] as const;
+export type CheckinAsk = { field: (typeof ASKABLE)[number]; text: string };
+export type CheckinParse = { patch: Partial<Checkin>; chips: string[]; questions: CheckinAsk[]; ai: boolean };
+
+/** Free-form «tell me instead of buttons»: a draft patch plus up to two follow-up questions. Nothing is saved here. */
+export async function parseCheckin(text: string, current: Partial<Checkin>, name?: string, fetchImpl?: typeof fetch): Promise<CheckinParse> {
+  const local = dayDraftLocal([text]);
+  const rule: CheckinParse = { patch: local.patch, chips: local.chips, questions: [], ai: false };
+  if (hasCrisisWording(text)) return { patch: {}, chips: [], questions: [], ai: false };
+  const filled = Object.fromEntries(Object.entries(current).filter(([k, v]) => v !== undefined && k !== "date" && k !== "savedAt" && k !== "tags" && k !== "states"));
+  const r = await post<{ patch?: Partial<Checkin>; chips?: string[]; questions?: { field?: string; text?: string }[] }>("checkin", { text: anonymize(text, name), current: filled }, fetchImpl, true);
+  if (!r) return rule;
+  const patch = cleanPatch(r.patch);
+  const questions = (r.questions ?? [])
+    .filter((q): q is { field: CheckinAsk["field"]; text: string } => ASKABLE.includes(q?.field as CheckinAsk["field"]) && !!str(q?.text, 140))
+    .filter((q) => patch[q.field] === undefined && current[q.field] === undefined)
+    .slice(0, 2)
+    .map((q) => ({ field: q.field, text: str(q.text, 140) }));
+  const chips = (r.chips ?? []).slice(0, 5).map((c) => str(c, 40)).filter(Boolean);
+  if (!Object.keys(patch).length && !questions.length) return rule;
+  return { patch, chips, questions, ai: true };
 }
 
 export async function explainDiscovery(d: Discovery, card: KnowledgeCard, fetchImpl?: typeof fetch): Promise<{ text: string; ai: boolean }> {

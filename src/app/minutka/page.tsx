@@ -1,7 +1,12 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button, Card, Chip, ProgressTop, Screen, Segmented, SphereIcon } from "@/components/ui";
+import { AiBadge, Button, Card, Chip, ProgressTop, Screen, Segmented, SphereIcon } from "@/components/ui";
+import { Mic, Square } from "lucide-react";
+import { CrisisCard } from "@/components/CrisisCard";
+import { hasCrisisWording } from "@/lib/crisis";
+import { useSpeech } from "@/lib/speech";
+import { parseCheckin, type CheckinAsk, type CheckinParse } from "@/lib/ai";
 import { db, hasConsent, saveCheckin } from "@/lib/db";
 import { dayKey } from "@/lib/dates";
 import { BEDTIMES, DEFAULT_TAGS, STATES, type Checkin, type Delta } from "@/lib/types";
@@ -45,6 +50,117 @@ function Pick<T extends string | number | boolean>({ label, opts, value, onChang
       options={opts.map((o) => ({ value: String(o.v), label: o.l }))}
       compact
     />
+  );
+}
+
+/** Answers for the AI follow-up questions: the same buttons as in the check-in, so the model never invents values. */
+const ASK_OPTS: Record<CheckinAsk["field"], Opt<number | boolean>> = {
+  sleepHours: [4, 5, 6, 7, 8, 9].map((v) => ({ v, l: v === 4 ? "≤4" : v === 9 ? "9+" : String(v) })),
+  bedtime: BEDTIMES.map((l, v) => ({ v, l })),
+  coffee: [0, 1, 2, 3, 4].map((v) => ({ v, l: v === 4 ? "4+" : String(v) })),
+  energy: DELTA,
+  tension: TENSION,
+  moved: [
+    { v: true, l: "Да" },
+    { v: false, l: "Почти нет" },
+  ],
+};
+
+function TellInstead({ c, name, onApply }: { c: Checkin; name?: string; onApply: (p: Partial<Checkin>) => void }) {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<CheckinParse | null>(null);
+  const [answers, setAnswers] = useState<Partial<Record<CheckinAsk["field"], number | boolean>>>({});
+  const [crisis, setCrisis] = useState(false);
+  const [empty, setEmpty] = useState(false);
+  const speech = useSpeech((t) => setText((x) => `${x}${x ? " " : ""}${t}`));
+
+  const go = async () => {
+    const t = text.trim();
+    if (!t || busy) return;
+    setEmpty(false);
+    if (hasCrisisWording(t)) {
+      setCrisis(true);
+      setRes(null);
+      return;
+    }
+    setCrisis(false);
+    setBusy(true);
+    const r = await parseCheckin(t, c, name);
+    setBusy(false);
+    setAnswers({});
+    if (!r.chips.length && !r.questions.length) setEmpty(true);
+    setRes(r.chips.length || r.questions.length ? r : null);
+  };
+  const apply = () => {
+    if (!res) return;
+    onApply({ ...res.patch, ...answers } as Partial<Checkin>);
+    setRes(null);
+    setText("");
+  };
+
+  return (
+    <Card tint={1}>
+      <h2>Или расскажи словами</h2>
+      <p className="kicker mt-1 text-[13px]">Как спал, что пил, как энергия. Я расставлю ответы, а ты проверишь.</p>
+      <div className="mt-2.5 flex items-center gap-2">
+        <label htmlFor="tell" className="sr-only">
+          Расскажи про свой день
+        </label>
+        <input id="tell" className="field flex-1" style={{ minHeight: 44 }} placeholder="Например: лёг в два, спал 5 часов…" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && void go()} autoComplete="off" />
+        {speech.supported && (
+          <button type="button" className="ib" onClick={speech.toggle} aria-label={speech.listening ? "Остановить запись" : "Говорить голосом"}>
+            {speech.listening ? <Square size={16} aria-hidden /> : <Mic size={20} aria-hidden />}
+          </button>
+        )}
+      </div>
+      <div className="mt-2.5">
+        <Button small onClick={go} disabled={busy || !text.trim()}>
+          {busy ? "Разбираю…" : "Разобрать"}
+        </Button>
+      </div>
+      {crisis && (
+        <div className="mt-3">
+          <CrisisCard />
+        </div>
+      )}
+      {empty && (
+        <p className="note mt-3" role="status">
+          Не разобрал ничего конкретного. Расскажи чуть подробнее или отметь кнопками ниже.
+        </p>
+      )}
+      {res && (
+        <div className="mt-3" role="status">
+          <div className="flex items-center justify-between">
+            <p className="eyebrow">Я понял так</p>
+            {res.ai && <AiBadge />}
+          </div>
+          {res.chips.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {res.chips.map((x) => (
+                <Chip key={x}>{x}</Chip>
+              ))}
+            </div>
+          )}
+          {res.questions.map((q) => (
+            <div key={q.field} className="mt-3">
+              <p className="font-bold" style={{ color: "var(--ink-head)" }}>
+                {q.text}
+              </p>
+              <div className="mt-1.5">
+                <Pick label={q.text} opts={ASK_OPTS[q.field]} value={answers[q.field]} onChange={(v) => setAnswers((a) => ({ ...a, [q.field]: v }))} />
+              </div>
+            </div>
+          ))}
+          <p className="kicker mt-2 text-[12px]">Ничего не сохранится, пока ты не нажмёшь «Сохранить» в конце. Всё можно поправить кнопками.</p>
+          <div className="mt-2">
+            <Button small onClick={apply}>
+              Верно, подставить
+            </Button>
+          </div>
+        </div>
+      )}
+    </Card>
   );
 }
 
@@ -180,6 +296,7 @@ export default function Minutka() {
       <p className="eyebrow mt-2">Минутка{date !== dayKey() ? ` · ${date.split("-").reverse().slice(0, 2).join(".")}` : ""}</p>
       <h1 className="title">Быстрый пульс</h1>
       <p className="kicker text-[14px]">Сравни с вчера — так точнее, чем шкала.</p>
+      <TellInstead c={c} name={app.profile?.name} onApply={set} />
       <Card>
         <h2>Энергия</h2>
         <div className="mt-2.5">
