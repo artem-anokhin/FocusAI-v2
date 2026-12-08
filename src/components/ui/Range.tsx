@@ -7,7 +7,7 @@ export function Range({ value, onChange, label, min = 1, max = 10, low = 4 }: Pr
   return (
     <>
       <div className="track mt-2" aria-hidden>
-        <span style={{ width: `${(value / max) * 100}%`, background: value <= low ? "#f08fa8" : "#bfe8d2" }} />
+        <span style={{ width: `${(value / max) * 100}%`, background: value <= low ? "var(--blossom)" : "color-mix(in srgb, var(--good) 55%, transparent)" }} />
       </div>
       <input
         type="range"

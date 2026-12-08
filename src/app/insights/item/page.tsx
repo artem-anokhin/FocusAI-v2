@@ -42,7 +42,7 @@ export default function InsightItem() {
   const [hiLabel, loLabel] = FACTOR_SHORT[d.factor] ?? ["да", "нет"];
 
   return (
-    <Screen>
+    <Screen gap={16}>
       <TopBar back="/insights/" title={<Chip>{d.group} · Энергия</Chip>} />
       <p className="eyebrow mt-1.5">Открытие</p>
       <h1 className="title" style={{ fontSize: 27 }}>
@@ -63,7 +63,7 @@ export default function InsightItem() {
             {[s.hi, s.lo].map((b, i) => (
               <div key={i} className="relative flex h-full flex-1 flex-col items-center justify-end">
                 <b className="mb-1 text-[18px] text-head">{fmt(b.mean)}</b>
-                <div className="bar w-full rounded-t-xl" style={{ height: `${Math.max(4, (b.mean / 5) * 100 - 18)}%`, background: i === 0 ? "#5B8DEF" : "color-mix(in srgb, var(--muted-2) 35%, transparent)", animationDelay: `${i * 80}ms` }} />
+                <div className="bar w-full rounded-t-xl" style={{ height: `${Math.max(4, (b.mean / 5) * 100 - 18)}%`, background: i === 0 ? "var(--accent)" : "color-mix(in srgb, var(--muted-2) 35%, transparent)", animationDelay: `${i * 80}ms` }} />
               </div>
             ))}
           </div>
@@ -78,7 +78,7 @@ export default function InsightItem() {
         </div>
       </Card>
       {ai && (
-        <Card tint={1}>
+        <Card>
           <div className="flex items-center justify-between">
             <p className="eyebrow">{ai.ai ? "Объяснение" : "Что это значит"}</p>
             {ai.ai && <AiBadge />}
@@ -95,7 +95,7 @@ export default function InsightItem() {
       )}
       {card && (
         <Card href={`/insights/library/?card=${card.id}`} className="flex items-center gap-3">
-          <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl" style={{ background: "var(--t5)", color: "var(--ink-head)" }} aria-hidden><BookOpen size={18} /></span>
+          <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl" style={{ background: "var(--track)", color: "var(--ink-head)" }} aria-hidden><BookOpen size={18} /></span>
           <div>
             <h2 style={{ fontSize: 14 }}>Источник: {card.sources[0]?.name}</h2>
             <p style={{ fontSize: 12 }}>Запись базы знаний · {card.evidence.toLowerCase()}</p>

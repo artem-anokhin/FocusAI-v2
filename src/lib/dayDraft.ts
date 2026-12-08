@@ -51,6 +51,8 @@ export function dayDraftLocal(texts: string[]): DayDraft {
 /** Short supportive hint from the knowledge base (rules, not AI). */
 export function hintFor(text: string): { text: string; cardId?: string } {
   const t = text.toLowerCase().replace(/ё/g, "е");
+  // Stuck at the start: suggest a tiny first step, never a break (nothing was done yet).
+  if (/не могу начать|не знаю (как|с чего) (приступить|начать)|приступить|откладыв/.test(t)) return { text: "Начать часто труднее всего. Выбери одно маленькое дело на 2 минуты: открыть файл или прочитать первую страницу, без цели сделать много.", cardId: "if-then" };
   if (/сп(ал|ать|лю)|лег|сон|не выспал|варен/.test(t)) return { text: "Звучит тяжело. Короткий сон часто связан с вялостью днём. Если получится — короткая прогулка после пар.", cardId: "sleep-debt" };
   if (/кофе|энергетик/.test(t)) return { text: "Кофе помогает досидеть, но поздний кофе связан с более беспокойным сном. Попробуй последнюю чашку до 16:00.", cardId: "caffeine-timing" };
   if (/тревож|стресс|нерв|паник/.test(t)) return { text: "Похоже, напряжение высокое. Медленное дыхание 4–6 пару минут многим помогает выдохнуть.", cardId: "breathing" };

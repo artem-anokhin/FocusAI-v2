@@ -36,8 +36,37 @@ export function EmptyState({ title, children, kind = "sprout" }: { title: string
   );
 }
 
-/** Placeholder blocks while data loads. */
-export function Skeleton({ rows = 4 }: { rows?: number }) {
+/** Placeholder blocks while data loads. `today` mirrors the Today grid, no noise. */
+export function LoadError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="card flex flex-col items-center gap-2 py-6 text-center">
+      <h2>Не загрузилось</h2>
+      <p>Данные на телефоне не открылись. Проверь соединение и попробуй снова.</p>
+      <button type="button" className="btn small" onClick={onRetry}>
+        Попробовать снова
+      </button>
+    </div>
+  );
+}
+export function Skeleton({ rows = 4, shape }: { rows?: number; shape?: "today" }) {
+  if (shape === "today")
+    return (
+      <div className="flex flex-col gap-4" aria-busy="true" aria-label="Загрузка">
+        <div className="skel h-8 w-1/2" />
+        <div className="grid grid-cols-7 gap-[5px]">
+          {Array.from({ length: 7 }, (_, i) => (
+            <div key={i} className="skel" style={{ height: 56, borderRadius: 16 }} />
+          ))}
+        </div>
+        <div className="skel" style={{ height: 170 }} />
+        <div className="skel" style={{ height: 52, borderRadius: 999 }} />
+        <div className="skel" style={{ height: 120 }} />
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className="skel" style={{ height: 84 }} />
+          <div className="skel" style={{ height: 84 }} />
+        </div>
+      </div>
+    );
   return (
     <div className="flex flex-col gap-3" aria-busy="true" aria-label="Загрузка">
       <div className="skel h-8 w-1/2" />

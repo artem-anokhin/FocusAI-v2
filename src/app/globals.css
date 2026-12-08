@@ -236,6 +236,11 @@ a.chip {
   background: var(--orb-bg);
   border: var(--orb-border);
   border-radius: var(--orb-radius);
+  animation: orb-breathe 3.2s ease-in-out infinite;
+}
+@keyframes orb-breathe {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.07); filter: brightness(1.08); }
 }
 
 .track {
@@ -422,7 +427,7 @@ a.chip {
 .stories .st-big { margin: 0; font-family: var(--font-head); font-size: 52px; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; color: #fff; }
 .stories .st-mid { margin: 0; font-family: var(--font-head); font-size: 26px; font-weight: 800; line-height: 1.2; color: #fff; }
 .stories .st-t { margin: 0; font-size: 16px; line-height: 1.45; color: #fff; }
-.scroll-row { scrollbar-width: none; }
+.scroll-row { scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
 .scroll-row::-webkit-scrollbar { display: none; }
 label.card:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
@@ -440,9 +445,9 @@ label.card:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 
 }
 [data-mode="dark"] { --decor-opacity: 0.3; }
 :root, [data-theme="d"] {
-  --decor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='90' viewBox='0 0 220 90'%3E%3Cg fill='%23fff' opacity='.8'%3E%3Cellipse cx='70' cy='58' rx='62' ry='26'/%3E%3Cellipse cx='120' cy='40' rx='48' ry='34'/%3E%3Cellipse cx='165' cy='60' rx='50' ry='22'/%3E%3C/g%3E%3C/svg%3E") right -50px top 0 / 210px auto, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='90' viewBox='0 0 220 90'%3E%3Cg fill='%23fff' opacity='.8'%3E%3Cellipse cx='70' cy='58' rx='62' ry='26'/%3E%3Cellipse cx='120' cy='40' rx='48' ry='34'/%3E%3Cellipse cx='165' cy='60' rx='50' ry='22'/%3E%3C/g%3E%3C/svg%3E") left -60px top 120px / 150px auto,
-    radial-gradient(circle at 92% 58%, rgba(126, 182, 255, 0.28), transparent 32%),
-    radial-gradient(circle at 6% 84%, rgba(76, 195, 138, 0.2), transparent 30%);
+  --decor: radial-gradient(rgba(47, 111, 224, 0.08) 1px, transparent 1.3px) 0 0 / 22px 22px,
+    radial-gradient(circle at 88% 2%, rgba(79, 134, 234, 0.18), transparent 36%),
+    radial-gradient(circle at 6% 92%, rgba(76, 195, 138, 0.12), transparent 32%);
 }
 [data-theme="a"] {
   --decor: radial-gradient(circle at 88% 6%, rgba(201, 184, 255, 0.55), transparent 32%),
@@ -451,7 +456,7 @@ label.card:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 
 }
 [data-theme="b"] { --decor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='844' viewBox='0 0 390 844'%3E%3Cg stroke='%23111' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M300 8l6 12 13 2-10 9 3 13-12-6-12 6 3-13-10-9 13-2z' fill='%23FFD23F'/%3E%3Ccircle cx='24' cy='430' r='12' fill='%23FF9EC8'/%3E%3Crect x='350' y='560' width='26' height='26' rx='7' fill='%238FD3FF' transform='rotate(-14 363 573)'/%3E%3Cpath d='M14 760c10-14 26-14 36 0' fill='none'/%3E%3C/g%3E%3C/svg%3E") left top / 100% auto; }
 [data-theme="b"][data-mode="dark"] { --decor-opacity: 0.5; }
-[data-theme="c"] { --decor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='90' viewBox='0 0 220 90'%3E%3Cg fill='%23fff' opacity='.8'%3E%3Cellipse cx='70' cy='58' rx='62' ry='26'/%3E%3Cellipse cx='120' cy='40' rx='48' ry='34'/%3E%3Cellipse cx='165' cy='60' rx='50' ry='22'/%3E%3C/g%3E%3C/svg%3E") right -50px top 6px / 180px auto, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='170' viewBox='0 0 390 170' preserveAspectRatio='none'%3E%3Cpath d='M0 90 C80 40 150 60 210 85 S330 50 390 70 V170 H0Z' fill='%23DDEFD3'/%3E%3Cpath d='M0 125 C90 90 170 105 250 120 S350 100 390 110 V170 H0Z' fill='%23C9E4BC'/%3E%3C/svg%3E") left bottom / 100% 170px; }
+[data-theme="c"] { --decor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='170' viewBox='0 0 390 170' preserveAspectRatio='none'%3E%3Cpath d='M0 90 C80 40 150 60 210 85 S330 50 390 70 V170 H0Z' fill='%23DDEFD3'/%3E%3Cpath d='M0 125 C90 90 170 105 250 120 S350 100 390 110 V170 H0Z' fill='%23C9E4BC'/%3E%3C/svg%3E") left bottom / 100% 170px; }
 [data-theme="c"][data-mode="dark"] { --decor-opacity: 0.1; }
 /* Radar draws itself; a new discovery glows softly. */
 .radar-line { stroke-dasharray: 1; animation: draw 900ms var(--ease-out) 100ms backwards; }

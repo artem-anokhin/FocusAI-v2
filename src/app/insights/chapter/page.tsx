@@ -18,7 +18,7 @@ export default function Chapter() {
     ["Дни спокойнее обычного", pct(s.calm.start), pct(s.calm.now)],
   ];
   return (
-    <Screen>
+    <Screen gap={16}>
       <TopBar back="/insights/week/" title="Итоги главы" />
       {app.ready && !app.unlocked("chapter") ? (
         <Locked feature="chapter" days={app.days} />

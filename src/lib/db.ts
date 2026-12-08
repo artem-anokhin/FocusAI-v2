@@ -91,6 +91,21 @@ async function saveSettingsNow(patch: Partial<Settings>) {
 }
 
 export const saveCheckin = (c: Checkin) => write(() => db.checkins.put({ ...c, tags: c.tags ?? [] }));
+
+/** An empty checkin (nothing filled in) must not count as a marked day for unlocks. */
+export const checkinHasData = (c: Checkin): boolean =>
+  c.energy != null ||
+  c.tension != null ||
+  c.bedtime != null ||
+  c.sleepHours != null ||
+  c.meals != null ||
+  c.coffee != null ||
+  c.water != null ||
+  c.moved != null ||
+  c.studyLoad != null ||
+  c.rest != null ||
+  (c.states?.length ?? 0) > 0 ||
+  (c.tags?.length ?? 0) > 0;
 export const addNote = (n: Note) => write(() => db.notes.add(n));
 
 const EXPORT_VERSION = 1;
@@ -124,10 +139,18 @@ export async function deleteAll() {
 }
 
 /** Live query hook (no extra deps). `undefined` while loading. */
+/** Last live-query error (temporary diagnostics for the loading hang). */
+export let lastLiveError: string | null = null;
 export function useLive<T>(query: () => Promise<T>, deps: unknown[] = []): T | undefined {
   const [value, setValue] = useState<T>();
   useEffect(() => {
-    const sub = liveQuery(query).subscribe({ next: setValue, error: () => {} });
+    const sub = liveQuery(query).subscribe({
+      next: setValue,
+      error: (e) => {
+        lastLiveError = String(e).slice(0, 300);
+        console.error("[focusai] live query failed", e);
+      },
+    });
     return () => sub.unsubscribe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);

@@ -38,7 +38,7 @@ export function BarChart({ values, labels, max, good, today, unit = "", label, h
                 className="bar relative flex-1 rounded-md"
                 style={{
                   height: v == null ? "18%" : `${Math.max(6, Math.min(100, (v / max) * 100))}%`,
-                  background: v == null ? "transparent" : good?.(v) ? "var(--good)" : "#5B8DEF",
+                  background: v == null ? "transparent" : good?.(v) ? "var(--good)" : "var(--accent)",
                   border: v == null ? "1.5px dashed var(--line)" : undefined,
                   outline: isToday ? "2px solid var(--ink-head)" : undefined,
                   outlineOffset: 2,

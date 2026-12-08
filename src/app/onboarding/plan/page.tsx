@@ -11,6 +11,7 @@ import { mainNeed } from "@/lib/needs";
 import { NEED_LABEL, planForNeed } from "@/lib/plans";
 import { weakSpheres, sphereLabel } from "@/lib/spheres";
 import { finishOnboarding } from "@/lib/finish";
+import { setGuest } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
 
 export default function PlanStep() {
@@ -27,6 +28,7 @@ export default function PlanStep() {
   const plant = async () => {
     setBusy(true);
     await finishOnboarding(draft, steps, store, { theme, mode });
+    if (!store) setGuest(true); // in-memory session: works now, nothing on disk
     router.push("/today/");
   };
 

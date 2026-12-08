@@ -18,7 +18,7 @@ export default function Me() {
   const wheel = app.startMap?.wheel;
 
   return (
-    <Screen tab="me" loading={!app.ready} gap={10}>
+    <Screen tab="me" loading={!app.ready} gap={16}>
       <div className="flex items-center justify-between">
         <h1 className="title">Я</h1>
         <Link href="/me/settings/" className="ib" aria-label="Настройки">
@@ -51,19 +51,19 @@ export default function Me() {
       </Card>
       <p className="eyebrow mt-1">Мои инструменты</p>
       <div className="grid grid-cols-2 gap-2.5">
-        <Card href="/me/habits/" tint={2}>
+        <Card href="/me/habits/">
           <h2>Привычки</h2>
           <p>{habits.length ? `${habitDone} из ${habits.length} сегодня · без серий` : app.unlocked("habits") ? "До 5 маленьких" : "с 14-го дня"}</p>
         </Card>
-        <Card href="/me/goals/" tint={3}>
+        <Card href="/me/goals/">
           <h2>Цели</h2>
           <p>{goal ? `${goal.wish.split(" ").slice(0, 3).join(" ")} · план «если…, то…»` : app.unlocked("goals") ? "WOOP за 4 шага" : "с 14-го дня"}</p>
         </Card>
-        <Card href="/me/tests/" tint={1}>
+        <Card href="/me/tests/">
           <h2>Мини-тесты</h2>
           <p>Реакция, внимание, память</p>
         </Card>
-        <Card href="/me/notes/" tint={5}>
+        <Card href="/me/notes/">
           <h2>Заметки</h2>
           <p>{notes ? `${notes} из «Скажи»` : "Мысли из «Скажи»"}</p>
         </Card>

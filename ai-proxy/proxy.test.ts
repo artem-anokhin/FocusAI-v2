@@ -1,5 +1,5 @@
 // @ts-expect-error plain JS module without types
-import { classify429, createHandler, generate } from "./proxy.mjs";
+import { classify429, createHandler, generate, kbPick } from "./proxy.mjs";
 
 const ok = (json: unknown) => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(json) }] } }] }), { status: 200 });
 const r429 = (body: string) => new Response(body, { status: 429 });
@@ -38,4 +38,41 @@ test("handler: no key → fallback, unknown path → 404", async () => {
   expect(JSON.parse(res.body)).toMatchObject({ text: "t", cardId: "sleep-hours" });
   expect(JSON.parse(lines[0]!)).toMatchObject({ task: "explain", model: "gemini-3.5-flash-lite" });
   expect(lines[0]).not.toContain("секрет"); // the discovery text is not logged
+});
+
+test("daily quota per device → 429 with daily-limit fallback", async () => {
+  const h = createHandler({ GEMINI_API_KEY: "k", DAILY_LIMIT: "2" }, async () => ok({ text: "t", cardId: null }), async () => {}, () => {});
+  const b = JSON.stringify({ text: "hi", kb: [], device: "d1" });
+  expect((await h("POST", "/explain", b)).status).toBe(200);
+  expect((await h("POST", "/explain", b)).status).toBe(200);
+  const limited = await h("POST", "/explain", b);
+  expect(limited.status).toBe(429);
+  expect(JSON.parse(limited.body)).toMatchObject({ fallback: true, reason: "daily-limit" });
+});
+
+test("CORS default is closed, not *", async () => {
+  const h = createHandler({ GEMINI_API_KEY: "k" }, async () => ok({}), async () => {}, () => {});
+  const res = await h("OPTIONS", "/reply", "", "https://evil.example");
+  expect(res.headers["access-control-allow-origin"]).toBe("https://focusai-v2.vercel.app");
+});
+
+test("identical /reply calls hit upstream once (cache)", async () => {
+  const f = vi.fn(async () => ok({ text: "t", cardId: null }));
+  const h = createHandler({ GEMINI_API_KEY: "k" }, f, async () => {}, () => {});
+  const b = JSON.stringify({ text: "same", kb: [], device: "d2" });
+  const r1 = await h("POST", "/reply", b);
+  const r2 = await h("POST", "/reply", b);
+  expect(f).toHaveBeenCalledTimes(1);
+  expect(JSON.parse(r2.body)).toMatchObject({ cached: true, text: "t" });
+  expect(JSON.parse(r1.body).cached).toBeUndefined();
+});
+
+test("kbPick keeps relevant records full and all ids valid", () => {
+  const kb = [
+    { id: "sleep-hours", title: "Часы сна", summary: "взрослым нужно 7-9 часов сна" },
+    { id: "caffeine-timing", title: "Кофеин и время", summary: "кофе после обеда мешает сну" },
+  ];
+  const out = kbPick(kb, "сплю всего пять часов, не высыпаюсь");
+  expect(out).toContain("[sleep-hours] Часы сна: взрослым нужно 7-9 часов сна");
+  expect(out).toContain("Допустимые cardId: sleep-hours, caffeine-timing");
 });

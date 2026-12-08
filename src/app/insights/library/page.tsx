@@ -68,7 +68,7 @@ export default function Library() {
 
   const list = searchCards(q).filter((c) => !topic || c.topic === topic);
   return (
-    <Screen tab="insights" gap={10}>
+    <Screen tab="insights" gap={16}>
       <h1 className="title">Инструкция</h1>
       <InsightsTabs active="library" />
       <label className="card flex items-center gap-2" style={{ borderRadius: 999, padding: "4px 16px" }}>

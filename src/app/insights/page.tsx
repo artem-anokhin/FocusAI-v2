@@ -6,7 +6,6 @@ import { useAppData } from "@/lib/hooks";
 import { db, useLive } from "@/lib/db";
 import { daysUntilCheck, FACTORS } from "@/lib/discoveries";
 import { days as daysWord } from "@/lib/dates";
-import type { Tint } from "@/components/ui";
 
 export default function Insights() {
   const app = useAppData();
@@ -17,10 +16,9 @@ export default function Insights() {
   const shown = list.filter((d) => group === "Все" || d.group === group);
   const confirmed = new Set((done ?? []).map((e) => e.discoveryId));
   const pending = FACTORS.filter((f) => !list.some((d) => d.factor === f.id) && daysUntilCheck(app.checkins, f.id) > 0).slice(0, 1);
-  const tints: Tint[] = [3, 2, 5, 1, 4];
 
   return (
-    <Screen tab="insights" loading={!app.ready}>
+    <Screen tab="insights" loading={!app.ready} gap={16}>
       <p className="kicker">Открытия</p>
       <h1 className="title">Моя инструкция</h1>
       <InsightsTabs active="discoveries" />
@@ -53,7 +51,7 @@ export default function Insights() {
                 <p>Проверено за 7 дней</p>
               </Card>
             ) : (
-              <Card key={d.id} href={`/insights/item/?id=${d.id}`} tint={tints[i % tints.length]} className={i === 0 ? "glow" : ""}>
+              <Card key={d.id} href={`/insights/item/?id=${d.id}`} className={i === 0 ? "glow" : ""}>
                 <div className="flex justify-between">
                   <p className="eyebrow">Новое</p>
                   <span className="kicker">{d.days} дн.</span>
@@ -65,7 +63,7 @@ export default function Insights() {
           )}
           {list.length === 0 && (
             <EmptyState title="Здесь появятся твои открытия">
-              <p>Пока связей не видно — это нормально: иногда дни просто разные. Продолжай отмечать, проверю снова.</p>
+              <p>Пока связей не видно — это нормально: иногда дни просто разные. Открытия считаются по заполненным сферам: отмечай сон, кофеин и остальное, а не только заходи. Продолжай отмечать, проверю снова.</p>
             </EmptyState>
           )}
           {pending.map((f) => (

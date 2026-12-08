@@ -15,12 +15,27 @@ export const aiEnabled = () => !!PROXY_URL;
 
 const KB = CARDS.map((c) => ({ id: c.id, title: c.title, summary: c.summary }));
 
+/** Anonymous per-install id for the proxy's daily quota. No personal data, resettable by clearing site data. */
+function deviceId(): string {
+  try {
+    const k = "focusai-device";
+    let id = localStorage.getItem(k);
+    if (!id) {
+      id = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `d-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
+      localStorage.setItem(k, id);
+    }
+    return id;
+  } catch {
+    return "unknown";
+  }
+}
+
 async function post<T>(path: string, body: unknown, fetchImpl: typeof fetch = fetch, cardOptional = false): Promise<T | null> {
   if (!PROXY_URL) return null;
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 45_000);
   try {
-    const res = await fetchImpl(`${PROXY_URL}/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...(body as object), kb: KB }), signal: ctl.signal });
+    const res = await fetchImpl(`${PROXY_URL}/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...(body as object), kb: KB, device: deviceId() }), signal: ctl.signal });
     if (!res.ok) return null;
     const json = (await res.json()) as T & { cardId?: string };
     // The answer must reference an existing knowledge-base entry.
@@ -130,10 +145,10 @@ export async function explainDiscovery(d: Discovery, card: KnowledgeCard, fetchI
 }
 
 /** Short supportive reply in «Скажи». Advice only with an existing knowledge card; otherwise just support. */
-export async function replyTo(text: string, context: string[], name?: string, fetchImpl?: typeof fetch): Promise<Reply> {
+export async function replyTo(text: string, context: string[], name?: string, fetchImpl?: typeof fetch, situation?: Record<string, unknown>): Promise<Reply> {
   const rule = { ...hintFor(text), ai: false };
   if (hasCrisisWording(text)) return rule;
-  const r = await post<{ text: string; cardId?: string | null }>("reply", { text: anonymize(text, name), context: context.map((c) => anonymize(c, name)) }, fetchImpl, true);
+  const r = await post<{ text: string; cardId?: string | null }>("reply", { text: anonymize(text, name), context: context.map((c) => anonymize(c, name)), situation: situation ?? {} }, fetchImpl, true);
   if (!r?.text) return rule;
   return { text: str(r.text, 400).replace(/\[имя\]/g, name ?? ""), cardId: r.cardId ?? undefined, ai: true };
 }

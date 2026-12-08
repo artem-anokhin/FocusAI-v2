@@ -27,7 +27,7 @@ export default function Stats() {
   const hist = lastDays(14, addDays(new Date(), -14 * page));
 
   return (
-    <Screen tab="insights" loading={!app.ready} gap={10}>
+    <Screen tab="insights" loading={!app.ready} gap={16}>
       <h1 className="title">Инструкция</h1>
       <InsightsTabs active="stats" />
       {app.ready && !app.unlocked("stats") ? (
@@ -62,7 +62,7 @@ export default function Stats() {
             </div>
             <p className="mt-2">
               <span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: "var(--good)" }} />
-              {metric.legend} · <span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: "#5B8DEF" }} />
+              {metric.legend} · <span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: "var(--accent)" }} />
               остальные · пунктир — нет отметки.
             </p>
           </Card>
@@ -89,7 +89,7 @@ export default function Stats() {
                     key={k}
                     href={`/minutka/?date=${k}`}
                     className="flex aspect-square items-center justify-center rounded-lg text-[11px] font-bold"
-                    style={{ background: c ? (good ? "#4CC38A" : "#5B8DEF") : "var(--track)", color: c ? "#14213d" : "var(--muted-2)" }}
+                    style={{ background: c ? (good ? "var(--good)" : "var(--accent)") : "var(--track)", color: c ? "#14213d" : "var(--muted-2)" }}
                     aria-label={`${d.getDate()}, ${WEEKDAYS[d.getDay()]}: ${c ? "есть Минутка" : "без отметки"}`}
                   >
                     {d.getDate()}

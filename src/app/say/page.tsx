@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Mic, MoreHorizontal } from "lucide-react";
 import { AiBadge, Card, Chip, Screen, TopBar } from "@/components/ui";
 import { CrisisCard } from "@/components/CrisisCard";
-import { addNote, db, hasConsent, saveCheckin, useLive, write } from "@/lib/db";
+import { addNote, checkinHasData, db, hasConsent, saveCheckin, useLive, write } from "@/lib/db";
 import { hasCrisisWording } from "@/lib/crisis";
 import { hintFor, type DayDraft } from "@/lib/dayDraft";
 import { dayDraft, replyTo } from "@/lib/ai";
@@ -12,6 +12,7 @@ import { AskPicks, type Answers } from "@/components/AskPicks";
 import { dayKey, fromKey } from "@/lib/dates";
 import { useSpeech } from "@/lib/speech";
 import { useAppData } from "@/lib/hooks";
+import { daySituation } from "@/lib/situation";
 import type { Checkin, Note, Reply } from "@/lib/types";
 
 const time = (at: number) => new Date(at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
@@ -39,7 +40,14 @@ export default function Say() {
 
   useEffect(() => {
     const texts = notes.filter((n) => !n.crisis).map((n) => n.text);
-    if (texts.length < 2 || draftDone) return;
+    if (texts.length < 2) {
+      if (!draftDone && draft) {
+        const t = setTimeout(() => setDraft(null)); // notes deleted → the old draft is stale
+        return () => clearTimeout(t);
+      }
+      return;
+    }
+    if (draftDone) return;
     let alive = true;
     const t = setTimeout(() => {
       void dayDraft(texts, app.checkins.find((x) => x.date === dayKey()) ?? {}).then((d) => {
@@ -60,13 +68,19 @@ export default function Say() {
     const t = text.trim();
     if (!t) return;
     setText("");
+    setDraft(null);
+    setDraftDone(false); // fresh note → the previous draft is stale
     const note: Note = { at: Date.now(), text: t, crisis: hasCrisisWording(t) };
     const stored = await hasConsent();
     const id = stored ? await addNote(note) : undefined;
     if (!stored) setLocal((l) => [...l, note]);
     if (note.crisis) return; // crisis rules answer on the device, nothing is sent
     setPending((p) => [...p, note.at]);
-    const reply: Reply = await replyTo(t, notes.filter((n) => !n.crisis).map((n) => n.text), app.profile?.name);
+    const today = await db.checkins.get(dayKey());
+    const focus = await db.focus.where("at").aboveOrEqual(startOfToday()).toArray();
+    const situation = daySituation(new Date(), today, focus, notes.filter((n) => !n.crisis));
+    const history = notes.filter((n) => !n.crisis).slice(-6).flatMap((n) => [`Человек: ${n.text}`, ...(n.reply ? [`Фоку: ${n.reply.text}`] : [])]);
+    const reply: Reply = await replyTo(t, history, app.profile?.name, undefined, situation);
     if (stored && id != null) await write(() => db.notes.update(id as number, { reply }));
     else setLocal((l) => l.map((n) => (n.at === note.at ? { ...n, reply } : n)));
     setPending((p) => p.filter((x) => x !== note.at));
@@ -74,9 +88,11 @@ export default function Say() {
 
   const confirm = async () => {
     if (!draft) return;
+    if (notes.some((n) => n.crisis || hasCrisisWording(n.text))) return; // crisis since the draft → don't save
     if (await hasConsent()) {
       const cur = (await db.checkins.get(dayKey())) ?? { date: dayKey(), tags: [], savedAt: 0 };
-      await saveCheckin({ ...cur, ...draft.patch, ...(answers as Partial<Checkin>), tags: [...new Set([...(cur.tags ?? []), ...(draft.patch.tags ?? [])])], savedAt: Date.now() });
+      const merged = { ...cur, ...draft.patch, ...(answers as Partial<Checkin>), tags: [...new Set([...(cur.tags ?? []), ...(draft.patch.tags ?? [])])], savedAt: Date.now() };
+      if (checkinHasData(merged) || cur.savedAt) await saveCheckin(merged);
     }
     setDraftDone(true);
     setDraft(null);

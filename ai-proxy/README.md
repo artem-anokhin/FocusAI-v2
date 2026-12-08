@@ -15,7 +15,11 @@ The app removes the name and runs the crisis rules before any request.
 
 Model chain: `GEMINI_MODELS` (comma-separated). On `429`: per-minute limit → pause and one retry; daily limit → next model.
 When every model is exhausted the proxy answers `503 {"fallback": true}` and the app switches to no-AI mode (templates).
-Limits, batching and cache — later, before the 50-person pilot.
+Upstream calls time out after 20 s; the whole chain fits into 40 s (client aborts at 45 s).
+Pilot guardrails: `DAILY_LIMIT` (default 30) AI requests per anonymous device id per UTC day → `429 {"fallback": true, "reason": "daily-limit"}`;
+`ALLOWED_ORIGIN` default is the app + local dev (no open `*`); identical `/reply` and `/day-draft` bodies are cached in memory;
+the prompt carries only the top relevant KB records in full plus the full id list (client still rejects unknown `cardId`).
+Limits and cache are per instance and reset on cold start — fine for the pilot, revisit with shared storage if scaled.
 
 ## Run locally
 ```bash

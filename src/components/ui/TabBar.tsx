@@ -29,8 +29,8 @@ export function TabBar({ active }: { active: TabKey }) {
   return (
     <nav
       aria-label="Главное меню"
-      className="fixed bottom-4 left-1/2 z-20 flex h-[68px] w-[calc(100%-32px)] max-w-[358px] -translate-x-1/2 items-center justify-between px-2.5"
-      style={{ background: "var(--tab-bg)", border: "var(--tab-border)", borderRadius: "var(--tab-radius)", boxShadow: "var(--tab-shadow)", boxSizing: "border-box" }}
+      className="fixed bottom-4 left-1/2 z-20 flex h-[68px] w-[calc(100%-40px)] max-w-[358px] -translate-x-1/2 items-center justify-between px-2.5"
+      style={{ background: "var(--tab-bg)", border: "var(--tab-border)", borderRadius: "var(--tab-radius)", boxShadow: "var(--tab-shadow)", boxSizing: "border-box", bottom: "max(1rem, env(safe-area-inset-bottom))" }}
     >
       <Tab t={tabs[0]} active={active === "today"} />
       <Tab t={tabs[1]} active={active === "insights"} />

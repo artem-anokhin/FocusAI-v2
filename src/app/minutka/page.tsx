@@ -8,7 +8,7 @@ import { hasCrisisWording } from "@/lib/crisis";
 import { useSpeech } from "@/lib/speech";
 import { parseCheckin, type CheckinParse } from "@/lib/ai";
 import { AskPicks, type Answers } from "@/components/AskPicks";
-import { db, hasConsent, saveCheckin } from "@/lib/db";
+import { checkinHasData, db, hasConsent, saveCheckin } from "@/lib/db";
 import { dayKey } from "@/lib/dates";
 import { BEDTIMES, DEFAULT_TAGS, STATES, type Checkin, type Delta } from "@/lib/types";
 import { SPHERES, type SphereId } from "@/lib/spheres";
@@ -188,6 +188,10 @@ export default function Minutka() {
   const save = async () => {
     if (!(await hasConsent())) {
       setError("Хранение выключено — отметка не сохранится. Включи его в «Настройки и данные».");
+      return;
+    }
+    if (!checkinHasData({ ...c, date })) {
+      setError("Отметь хотя бы одно поле — пустая Минутка не засчитывается как день.");
       return;
     }
     const isNew = !app.checkins.some((x) => x.date === date);

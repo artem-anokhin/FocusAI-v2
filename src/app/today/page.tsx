@@ -30,7 +30,7 @@ export default function Today() {
   };
 
   return (
-    <Screen tab="today" loading={!app.ready}>
+    <Screen tab="today" loading={!app.ready} gap={16} skel="today">
       <div className="flex items-center justify-between gap-2">
         <div>
           <p className="kicker">{longDate(today)}</p>
@@ -42,7 +42,7 @@ export default function Today() {
       </div>
 
       {app.ready && !app.consent && (
-        <Card tint={3}>
+        <Card>
           <h2>Отметки пока не сохраняются</h2>
           <p>
             Ты не включил хранение на телефоне.{" "}
@@ -53,12 +53,12 @@ export default function Today() {
         </Card>
       )}
 
-      <ol className="m-0 grid list-none grid-cols-7 gap-[5px] p-0" aria-label="Последние 7 дней">
+      <ol className="card m-0 grid list-none grid-cols-7 gap-1 p-2" aria-label="Последние 7 дней">
         {lastDays(7, today).map((d) => {
           const isToday = dayKey(d) === dayKey(today);
           const on = marked.has(dayKey(d));
           return (
-            <li key={dayKey(d)} className={`card text-center ${isToday ? "dark" : ""}`} style={{ padding: "8px 0", borderRadius: 16 }} aria-label={`${WEEKDAYS[d.getDay()]} ${d.getDate()}${on ? ", отмечен" : ""}`}>
+            <li key={dayKey(d)} className={`text-center ${isToday ? "dark" : ""}`} style={{ padding: "8px 0", borderRadius: 14, ...(isToday ? { background: "var(--dark-bg)", color: "var(--dark-ink)" } : {}) }} aria-label={`${WEEKDAYS[d.getDay()]} ${d.getDate()}${on ? ", отмечен" : ""}`}>
               <div className={isToday ? "text-[10px] font-bold" : "kicker text-[10px]"} style={isToday ? { color: "var(--dark-muted)" } : undefined}>
                 {WEEKDAYS[d.getDay()]}
               </div>
@@ -80,7 +80,7 @@ export default function Today() {
       </Card>
 
       {paused && (
-        <Card href="/focus/run/?resume=1" tint={1} className="flex items-center gap-3">
+        <Card href="/focus/run/?resume=1" className="flex items-center gap-3">
           <span className="ib flex-none" style={{ background: "var(--chip-on-bg)", color: "var(--chip-on-ink)" }} aria-hidden>
             <Play size={18} />
           </span>
@@ -116,11 +116,11 @@ export default function Today() {
       )}
 
       <div className="grid grid-cols-2 gap-2.5">
-        <Card href="/focus/" tint={1}>
+        <Card href="/focus/">
           <h2>Тихий заход</h2>
           <p>5–50 минут</p>
         </Card>
-        <Card href="/breathe/" tint={2}>
+        <Card href="/breathe/">
           <h2>Дыхание 4–6</h2>
           <p>1–5 минут</p>
         </Card>
@@ -166,7 +166,7 @@ export default function Today() {
         </section>
       )}
 
-      <Card tint={3}>
+      <Card>
         <div className="flex items-center gap-2">
           <Lightbulb size={16} aria-hidden className="text-eyebrow" />
           <p className="eyebrow m-0">Совет дня</p>

@@ -7,6 +7,7 @@ import { CrisisCard } from "@/components/CrisisCard";
 import { useOnboarding } from "@/lib/onboarding";
 import { QUICK_PLANS, type QuickTopic } from "@/lib/plans";
 import { finishOnboarding } from "@/lib/finish";
+import { setGuest } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
 
 export default function QuickPlan() {
@@ -18,6 +19,7 @@ export default function QuickPlan() {
 
   const plant = async () => {
     await finishOnboarding(draft, plan.steps, store, { theme, mode });
+    if (!store) setGuest(true); // in-memory session: works now, nothing on disk
     router.push("/today/");
   };
 

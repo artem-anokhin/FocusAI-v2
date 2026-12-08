@@ -19,7 +19,7 @@ export function Radar({ axes, max = 10, size = 340, low = 4, compare, mini, titl
     return (
       <svg viewBox="40 40 240 220" width={size} height={size} aria-hidden="true">
         <polygon points={poly(axes.map((_, i) => pt(i, n, R)))} fill="none" stroke="var(--track)" strokeWidth={6} />
-        <polygon points={poly(pts)} fill="color-mix(in srgb, var(--accent) 28%, transparent)" stroke="var(--accent)" strokeWidth={6} strokeLinejoin="round" />
+        <polygon className="radar-line" pathLength={1} points={poly(pts)} fill="color-mix(in srgb, var(--accent) 28%, transparent)" stroke="var(--accent)" strokeWidth={6} strokeLinejoin="round" />
       </svg>
     );
   }
@@ -64,7 +64,7 @@ export function Radar({ axes, max = 10, size = 340, low = 4, compare, mini, titl
                 `${a.label} ${a.value}`
               )}
             </text>
-            {isLow && <circle cx={vx.toFixed(1)} cy={vy.toFixed(1)} r={5} fill="#f08fa8" stroke="var(--card-bg)" strokeWidth={2} />}
+            {isLow && <circle cx={vx.toFixed(1)} cy={vy.toFixed(1)} r={5} fill="var(--blossom)" stroke="var(--card-bg)" strokeWidth={2} />}
           </g>
         );
       })}

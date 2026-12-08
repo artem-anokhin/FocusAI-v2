@@ -27,7 +27,7 @@ export default function Week() {
   };
   const startSleep = app.profile?.facts.find((f) => f.startsWith("Сон"))?.split(": ")[1];
   return (
-    <Screen tab="insights" loading={!app.ready} gap={10}>
+    <Screen tab="insights" loading={!app.ready} gap={16}>
       <h1 className="title">Инструкция</h1>
       <InsightsTabs active="week" />
       <p className="kicker">
@@ -105,7 +105,7 @@ export default function Week() {
         />
       )}
       {app.unlocked("chapter") && (
-        <Card href="/insights/chapter/" tint={3}>
+        <Card href="/insights/chapter/">
           <h2>Итоги главы</h2>
           <p>30 дней: старт → сейчас, лучшие открытия</p>
         </Card>

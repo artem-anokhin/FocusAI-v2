@@ -3,7 +3,7 @@
 [data-theme="d"] {
   --font-body: var(--font-montserrat), system-ui, sans-serif;
   --font-head: var(--font-montserrat), system-ui, sans-serif;
-  --bg: linear-gradient(180deg, #9dbdf5 0%, #b8ddf0 18%, #cdefe0 30%, #f3f6fa 44%, #f3f6fa 100%);
+  --bg: linear-gradient(180deg, #f4f8fe 0%, #edf3fa 55%, #e9f1f7 100%);
   --bg-solid: #f3f6fa;
   --bg-size: auto;
   --ink: #1b2b4b;
@@ -29,10 +29,10 @@
   --eyebrow-weight: 700;
   --eyebrow-spacing: 0.06em;
   --card-bg: #ffffff;
-  --card-border: 0 solid transparent;
+  --card-border: 1px solid #e2eaf4;
   --card-radius: 18px;
   --card-pad: 16px;
-  --card-shadow: 0 6px 20px rgba(30, 60, 120, 0.08);
+  --card-shadow: 0 2px 12px rgba(30, 60, 120, 0.06);
   --dark-bg: linear-gradient(135deg, #3f72e5, #5fb3e6);
   --dark-ink: #ffffff;
   --dark-muted: #eef4ff;
@@ -92,7 +92,7 @@
 }
 
 [data-theme="d"][data-mode="dark"] {
-  --bg: linear-gradient(180deg, #1e3a6e 0%, #16305a 22%, #0f2340 45%, #0b1a30 100%);
+  --bg: linear-gradient(180deg, #10233f 0%, #0b1a30 60%, #081426 100%);
   --bg-solid: #0b1a30;
   --ink: #eaf1ff;
   --ink-head: #f2f6ff;
@@ -275,7 +275,7 @@
   --card-bg: #ffffff;
   --card-border: 3px solid #111111;
   --card-radius: 16px;
-  --card-pad: 14px;
+  --card-pad: 18px;
   --card-shadow: 4px 4px 0 #111111;
   --dark-bg: #5b4bd6;
   --dark-muted: #f0ecff;
@@ -506,10 +506,10 @@
   color-scheme: dark;
 }
 
-:root { --low-ink: #c2185b; --low-bg: #fde8ec; --low-title: #a63e66; }
-[data-mode="dark"] { --low-ink: #ff9cbc; --low-bg: #3a1e2b; --low-title: #ff9cbc; }
+:root { --low-ink: #c2185b; --low-bg: #fde8ec; --low-title: #a63e66; --blossom: #f08fa8; }
+[data-mode="dark"] { --low-ink: #ff9cbc; --low-bg: #3a1e2b; --low-title: #ff9cbc; --blossom: #ff9ec4; }
 :root { --on-dark-bg: #ffffff; --on-dark-ink: #1b2b4b; --input-bg: #ffffff; }
 [data-mode="dark"] { --on-dark-bg: #0f2240; --on-dark-ink: #f2f6ff; --input-bg: #1c3560; }
 [data-theme="a"][data-mode="dark"] { --on-dark-bg: #1a1530; --input-bg: rgba(255, 255, 255, 0.1); }
-[data-theme="b"][data-mode="dark"] { --on-dark-bg: #ffffff; --on-dark-ink: #111111; --input-bg: #3d372b; }
+[data-theme="b"][data-mode="dark"] { --on-dark-bg: #33291f; --on-dark-ink: #fdf3e3; --input-bg: #3d372b; }
 [data-theme="c"][data-mode="dark"] { --on-dark-bg: #1e3524; --input-bg: #2c3527; }
