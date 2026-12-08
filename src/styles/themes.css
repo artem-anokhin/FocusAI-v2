@@ -190,7 +190,7 @@
   --t5: #e1eeff;
   --track: rgba(26, 21, 48, 0.1);
   --line: rgba(26, 21, 48, 0.1);
-  --tab-bg: rgba(255, 255, 255, 0.86);
+  --tab-bg: rgba(255, 255, 255, 0.97);
   --tab-border: 1px solid rgba(255, 255, 255, 0.95);
   --tab-radius: 999px;
   --tab-shadow: 0 8px 24px rgba(91, 75, 196, 0.14);
@@ -237,7 +237,7 @@
   --track: rgba(255, 255, 255, 0.12);
   --good-ink: #8fe0a8;
   --line: rgba(255, 255, 255, 0.12);
-  --tab-bg: rgba(40, 33, 66, 0.92);
+  --tab-bg: rgba(40, 33, 66, 0.98);
   --tab-border: 1px solid rgba(255, 255, 255, 0.1);
   --tab-on: #ffffff;
   --tab-off: #b3abcf;
@@ -247,7 +247,7 @@
 
 [data-theme="b"] {
   --font-body: var(--font-rubik), system-ui, sans-serif;
-  --font-head: var(--font-pixelify), monospace;
+  --font-head: var(--font-balsamiq), system-ui, sans-serif;
   --bg: radial-gradient(rgba(17, 17, 17, 0.09) 1.2px, transparent 1.2px) 0 0 / 16px 16px, #fff3d6;
   --bg-solid: #fff3d6;
   --ink: #111111;

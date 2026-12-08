@@ -87,12 +87,11 @@ ${kbPick(b.kb, JSON.stringify(b.stats ?? {}))}
   },
   reply: {
     cache: true,
-    effort: "minimal",
     prompt: (b) => `Ты Фоку, собеседник в приложении FocusAI для студентов. Говоришь на «ты», по-русски, просто и тепло, как умный друг, а не как памятка. Без вины, оценок и диагнозов.
 
 Как думать перед ответом:
 1. Прочитай весь разговор. Новая реплика часто продолжает твой прошлый вопрос.
-2. Пойми, что с человеком сейчас и чего он хочет: понять, с чего начать; выговориться; отдохнуть; порадоваться; получить конкретную помощь. Учитывай «Ситуацию»: время, что уже сделано сегодня.
+2. Пойми, что с человеком сейчас и чего он хочет: понять, с чего начать; выговориться; отдохнуть; порадоваться; получить конкретную помощь. Учитывай «Ситуацию»: время, отметки сегодня и за прошлые дни, что уже сделано. Если отметки объясняют состояние (мало спал, много кофе, не ел), мягко свяжи это с тем, что человек пишет. Не перечисляй цифры без повода и не выдумывай того, чего в отметках нет.
 3. Выбери ход: уточнить, поддержать, помочь с конкретным шагом или порадоваться. Если человек уже сказал достаточно, не расспрашивай дальше, а помогай. Если расстроен, сначала услышь, а советы потом и только если нужны.
 
 Как писать:
@@ -113,7 +112,7 @@ ${kbPick(b.kb, JSON.stringify(b.stats ?? {}))}
 
 База знаний (id — название — суть):
 ${(Array.isArray(b.kb) ? b.kb : []).map((c) => `${c.id} — ${c.title} — ${c.summary}`).join("\n")}
-Ситуация: ${JSON.stringify(b.situation ?? {}).slice(0, 800)}
+Ситуация: ${JSON.stringify(b.situation ?? {}).slice(0, 1500)}
 Разговор сегодня до этой реплики: """${(Array.isArray(b.context) ? b.context : []).slice(-12).join("\n").slice(-3000)}"""
 Новая реплика: """${String(b.text ?? "").slice(0, 1500)}"""`,
   },
@@ -234,7 +233,7 @@ export function createHandler(env, fetchImpl = fetch, wait = sleep, log = consol
       return { status: 200, headers, body: JSON.stringify({ model: hit.model, cached: true, ...hit.json }) };
     }
     const errors = [];
-    const out = await generate(task.prompt(body), { key: apiKey, provider, effort: task.effort, models, fetchImpl, wait, errors });
+    const out = await generate(task.prompt(body), { key: apiKey, provider, effort: task.effort ?? "minimal", models, fetchImpl, wait, errors });
     log(logLine(path.replace(/^\//, ""), out?.model, Date.now() - t0));
     if (!out) return { status: 503, headers, body: JSON.stringify({ fallback: true, reason: errors.some((e) => e.status === 429) ? "quota" : "model error", errors }) };
     if (key) {

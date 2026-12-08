@@ -78,7 +78,8 @@ export default function Say() {
     setPending((p) => [...p, note.at]);
     const today = await db.checkins.get(dayKey());
     const focus = await db.focus.where("at").aboveOrEqual(startOfToday()).toArray();
-    const situation = daySituation(new Date(), today, focus, notes.filter((n) => !n.crisis));
+    const previous = await db.checkins.where("date").below(dayKey()).reverse().limit(3).toArray();
+    const situation = daySituation(new Date(), today, focus, notes.filter((n) => !n.crisis), previous.reverse());
     const history = notes.filter((n) => !n.crisis).slice(-6).flatMap((n) => [`Человек: ${n.text}`, ...(n.reply ? [`Фоку: ${n.reply.text}`] : [])]);
     const reply: Reply = await replyTo(t, history, app.profile?.name, undefined, situation);
     if (stored && id != null) await write(() => db.notes.update(id as number, { reply }));

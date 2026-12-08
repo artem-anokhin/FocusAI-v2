@@ -165,9 +165,6 @@ export default function FocusRun() {
       {!p.aside && (
         <>
           <Orb size={56} className="mt-2 opacity-90" />
-          <p className="m-0 mt-1.5 text-[11px]" style={{ color: "#C9D7F2" }}>
-            здесь будет персонаж с чаем
-          </p>
         </>
       )}
       {p.steps.length > 0 && (

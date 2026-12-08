@@ -15,7 +15,11 @@ describe("daySituation", () => {
       { at: 2, minutes: 10, done: false },
     ], []);
     expect(s.partOfDay).toBe("вечер");
-    expect(s.checkinToday).toEqual({ filledFields: ["energy", "moved"] });
+    expect(s.checkinToday).toEqual({ энергия: "ниже обычного", двигался: true });
     expect(s.focusToday).toEqual({ started: 2, finished: 1, minutesFinished: 25 });
+  });
+  test("previous days carry real values", () => {
+    const s = daySituation(new Date(2026, 11, 8, 9, 0), undefined, [], [], [{ date: "2026-12-07", tags: [], savedAt: 1, sleepHours: 4, coffee: 3 }]);
+    expect(s.previousDays).toEqual([{ date: "2026-12-07", "сон, часов": 4, "кофе, чашек": 3 }]);
   });
 });

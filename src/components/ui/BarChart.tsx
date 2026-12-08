@@ -39,8 +39,8 @@ export function BarChart({ values, labels, max, good, today, unit = "", label, h
                 style={{
                   height: v == null ? "18%" : `${Math.max(6, Math.min(100, (v / max) * 100))}%`,
                   background: v == null ? "transparent" : good?.(v) ? "var(--good)" : "var(--accent)",
-                  border: v == null ? "1.5px dashed var(--line)" : undefined,
-                  outline: isToday ? "2px solid var(--ink-head)" : undefined,
+                  border: v == null ? `1.5px dashed var(${isToday ? "--accent" : "--line"})` : undefined,
+                  outline: isToday && v != null ? "2px solid var(--ink-head)" : undefined,
                   outlineOffset: 2,
                   animationDelay: `${i * 18}ms`,
                 }}

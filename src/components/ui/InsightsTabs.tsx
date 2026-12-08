@@ -23,7 +23,7 @@ export function InsightsTabs({ active }: { active: InsightsTab }) {
     lastIndex = index;
   }, [index]);
   return (
-    <nav aria-label="Разделы инструкции" className="card relative grid grid-cols-4 text-center text-[12px] font-bold" style={{ padding: 4, borderRadius: 999 }}>
+    <nav aria-label="Разделы инструкции" className="card relative grid grid-cols-4 text-center text-[11px] font-bold min-[390px]:text-[12px]" style={{ padding: 4, borderRadius: 999 }}>
       <span ref={ind} aria-hidden className="tab-ind absolute top-1 bottom-1 rounded-full" style={{ left: 4, width: "calc((100% - 8px) / 4)", translate: `${index * 100}% 0`, background: "var(--chip-on-bg)" }} />
       {items.map((i) => (
         <Link

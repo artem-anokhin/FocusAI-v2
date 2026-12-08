@@ -60,10 +60,16 @@ export default function Stats() {
                 today={span.length - 1}
               />
             </div>
-            <p className="mt-2">
-              <span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: "var(--good)" }} />
-              {metric.legend} · <span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: "var(--accent)" }} />
-              остальные · пунктир — нет отметки.
+            <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+              <span>
+                <span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: "var(--good)" }} />
+                {metric.legend}
+              </span>
+              <span className="whitespace-nowrap">
+                <span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: "var(--accent)" }} />
+                остальные
+              </span>
+              <span className="whitespace-nowrap">пунктир — нет отметки</span>
             </p>
           </Card>
           <Card>

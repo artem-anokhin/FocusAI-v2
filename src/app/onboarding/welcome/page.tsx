@@ -17,7 +17,6 @@ export default function Welcome() {
         <div className="relative h-[220px] w-[220px]">
           <span className="orb absolute inset-0 scale-[1.18] opacity-35" aria-hidden />
           <Orb size={220} className="absolute inset-0" />
-          <span className="absolute inset-x-0 -bottom-2 text-[11px] font-bold text-muted-2">здесь будет персонаж</span>
         </div>
         <h1 className="title mt-4" style={{ fontSize: 34 }}>
           Привет! Давай вырастим твой росток
