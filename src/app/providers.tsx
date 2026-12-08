@@ -5,6 +5,8 @@ import { ThemeProvider, type Mode, type ThemeId } from "@/lib/theme";
 import { getMeta, hasConsent, saveSettings, useLive } from "@/lib/db";
 import { OnboardingProvider } from "@/lib/onboarding";
 import { DemoBanner } from "@/components/DemoBanner";
+import { pingPilot } from "@/lib/pilot";
+import { shareToday } from "@/lib/buddy";
 
 export function Providers({ children }: { children: ReactNode }) {
   useEffect(() => {
@@ -15,6 +17,9 @@ export function Providers({ children }: { children: ReactNode }) {
   const first = useRef(path);
   useEffect(() => {
     if (path !== first.current) document.documentElement.dataset.nav = "1";
+    // Both return at once unless something is due today.
+    void pingPilot();
+    void shareToday();
   }, [path]);
   const persist = useCallback((t: { theme: ThemeId; mode: Mode }) => {
     void hasConsent().then(async (ok) => {

@@ -134,4 +134,9 @@ export function normSettings(raw: unknown): Settings {
   });
 }
 
-export const META_NORM: Record<string, ((v: unknown) => unknown) | undefined> = { profile: normProfile, startMap: normStartMap, settings: normSettings };
+const normExam = (raw: unknown) => {
+  const e = obj(raw);
+  return { subject: str(e.subject), date: str(e.date), createdOn: str(e.createdOn) || str(e.date), done: Array.isArray(e.done) ? e.done.filter((d): d is string => typeof d === "string") : [] };
+};
+
+export const META_NORM: Record<string, ((v: unknown) => unknown) | undefined> = { profile: normProfile, startMap: normStartMap, settings: normSettings, exam: normExam };

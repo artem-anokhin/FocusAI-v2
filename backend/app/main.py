@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from .config import get_settings
 from .db import get_db
-from .routers import admin, auth, backup, feedback
+from .routers import admin, auth, backup, feedback, groups, pilot, push
 
 app = FastAPI(
     title="FocusAI API",
@@ -19,9 +19,9 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().origins,
     allow_methods=["GET", "POST", "DELETE"],
-    allow_headers=["authorization", "content-type", "x-admin-token"],
+    allow_headers=["authorization", "content-type", "x-admin-token", "x-cron-token", "x-member-token"],
 )
-for module in (auth, backup, feedback, admin):
+for module in (auth, backup, feedback, pilot, push, groups, admin):
     app.include_router(module.router)
 
 

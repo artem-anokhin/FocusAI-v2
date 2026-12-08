@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { TreePine } from "lucide-react";
 import { plantedTrees } from "@/lib/mission";
-import { Card, Chip, Screen } from "@/components/ui";
+import { Card, Chip, PlantIcon, Screen } from "@/components/ui";
 import { useAppData } from "@/lib/hooks";
 import { saveSettings, hasConsent } from "@/lib/db";
 import { BACKGROUNDS, FEATURE_LABEL, featuresOn, PLANTS, STAGES, stageFor } from "@/lib/unlocks";
@@ -80,7 +80,7 @@ export default function Growth() {
           <path d="M0 42 C80 28 170 36 250 40 S350 32 390 38 V54 H0Z" fill="color-mix(in srgb, var(--accent) 12%, transparent)" />
         </svg>
         <div className="relative flex items-center gap-4">
-          <StageGlyph stage={cur.label} size={104} />
+          {app.settings.plant && app.settings.plant !== "sprout" && app.days >= 7 ? <PlantIcon id={app.settings.plant} size={104} /> : <StageGlyph stage={cur.label} size={104} />}
           <div className="flex-1">
             <p className="eyebrow">Рост · {app.days} из 30 дней</p>
             <h2 style={{ fontSize: 27, margin: "4px 0 6px" }}>{cur.label}</h2>

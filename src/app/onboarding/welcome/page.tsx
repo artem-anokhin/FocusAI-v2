@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Button, Orb, Screen } from "@/components/ui";
+import { Button, Foku, Screen } from "@/components/ui";
 import { useOnboarding } from "@/lib/onboarding";
 
 export default function Welcome() {
@@ -15,8 +15,8 @@ export default function Welcome() {
       </div>
       <div className="flex flex-1 flex-col items-center justify-center gap-[18px] text-center">
         <div className="relative h-[220px] w-[220px]">
-          <span className="orb absolute inset-0 scale-[1.18] opacity-35" aria-hidden />
-          <Orb size={220} className="absolute inset-0" />
+          <span className="absolute inset-0 scale-[1.18] rounded-full" style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--good) 28%, transparent), transparent 68%)" }} aria-hidden />
+          <Foku size={220} className="absolute inset-0" />
         </div>
         <h1 className="title mt-4" style={{ fontSize: 34 }}>
           Привет! Давай вырастим твой росток

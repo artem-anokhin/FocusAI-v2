@@ -7,9 +7,11 @@ import { tipOfDay } from "@/lib/library";
 import { getActiveFocus } from "@/lib/focus";
 import { haptic } from "@/lib/haptics";
 import { useActiveExperiment, useAppData } from "@/lib/hooks";
-import { dayKey, lastDays, longDate, WEEKDAYS } from "@/lib/dates";
+import { dayKey, days, lastDays, longDate, WEEKDAYS } from "@/lib/dates";
 import { stageFor } from "@/lib/unlocks";
 import { daysUntilCheck } from "@/lib/discoveries";
+import { daysLeft, examPlan } from "@/lib/exam";
+import { endDue, getPilot } from "@/lib/pilot";
 
 export default function Today() {
   const app = useAppData();
@@ -23,6 +25,10 @@ export default function Today() {
   const habits = useLive(() => db.habits.toArray())?.filter((h) => !h.archived) ?? [];
   const paused = useLive(() => getActiveFocus());
   const tip = tipOfDay(today);
+  const exam = useLive(async () => (await db.meta.get("exam"))?.value);
+  const upcoming = exam && "subject" in exam && daysLeft(exam, today) >= 0 ? exam : undefined;
+  const step = upcoming ? examPlan(upcoming).find((s) => s.date === dayKey(today)) : undefined;
+  const pilot = useLive(() => getPilot());
   const key = dayKey(today);
   const toggleHabit = (id: number, log: string[]) => {
     haptic();
@@ -78,6 +84,23 @@ export default function Today() {
           {doneToday ? "Поправить" : "Отметить"}
         </Link>
       </Card>
+
+      {upcoming && (
+        <Card href="/exam/" tint={1}>
+          <p className="eyebrow">
+            {upcoming.subject} · {daysLeft(upcoming, today) === 0 ? "сегодня" : `через ${days(daysLeft(upcoming, today))}`}
+          </p>
+          <h2 className="mt-1.5">{step?.title ?? "План подготовки"}</h2>
+          {step && <p>{step.text}</p>}
+        </Card>
+      )}
+
+      {pilot && endDue(pilot, today) && (
+        <Card href="/me/pilot/">
+          <h2>Прошло две недели</h2>
+          <p>Ответь ещё раз на 5 вопросов — так мы узнаем, помогает ли приложение.</p>
+        </Card>
+      )}
 
       {paused && (
         <Card href="/focus/run/?resume=1" className="flex items-center gap-3">
@@ -182,6 +205,12 @@ export default function Today() {
           · Общий совет. Не является медицинской консультацией.
         </p>
       </Card>
+
+      {!upcoming && (
+        <Link href="/exam/" className="note underline">
+          Скоро экзамен? Режим сессии
+        </Link>
+      )}
 
       {app.unlocked("badDay") && (
         <Link href="/bad-day/" className="note underline">

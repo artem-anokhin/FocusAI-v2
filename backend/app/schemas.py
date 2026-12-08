@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
@@ -68,3 +68,64 @@ class Stats(BaseModel):
     miss_reasons: list[Count]
     missed_cards: list[Count]
     feedback_by_day: list[Count]
+    pilot: "Pilot"
+
+
+class PilotId(BaseModel):
+    pid: str = Field(pattern=r"^[0-9a-f-]{32,40}$", description="Random id made on the phone")
+
+
+class PilotScoreIn(PilotId):
+    phase: Literal["start", "end"]
+    score: int = Field(ge=0, le=100)
+
+
+class Retention(BaseModel):
+    day: int
+    eligible: int
+    returned: int
+
+
+class Pilot(BaseModel):
+    members: int
+    retention: list[Retention]
+    paired: int
+    who5_start: float | None
+    who5_end: float | None
+
+
+Stats.model_rebuild()
+
+
+class PushKeys(BaseModel):
+    p256dh: str = Field(pattern=r"^[A-Za-z0-9_=-]{40,120}$")
+    auth: str = Field(pattern=r"^[A-Za-z0-9_=-]{16,48}$")
+
+
+class Subscribe(BaseModel):
+    endpoint: str = Field(max_length=600)
+    keys: PushKeys
+    hour_utc: int = Field(ge=0, le=23)
+
+
+class Unsubscribe(BaseModel):
+    endpoint: str = Field(max_length=600)
+
+
+class Membership(BaseModel):
+    member_token: str
+    code: str
+
+
+class JoinGroup(BaseModel):
+    code: str = Field(pattern=r"^[A-Za-z0-9_-]{16}$")
+
+
+class Mark(BaseModel):
+    day: date
+
+
+class Friend(BaseModel):
+    mascot: str
+    me: bool
+    days: list[bool] = Field(description="The last seven days, oldest first")

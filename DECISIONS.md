@@ -31,3 +31,11 @@
 - Week conclusion: button «Написать вывод» (not automatic, saves the key) sends only numbers computed by code; shows «Ответ AI». Say draft now asks up to 2 follow-ups (sleep, meals, water, coffee, bedtime, energy, tension, movement) answered with buttons, applied only on «Да, сохранить». What was eaten is not a check-in field, so only the number of meals is asked.
 - «Скажи»: the model gets today's conversation (both sides) and day facts; reasoning_effort=minimal (3–6 s; medium timed out at 20 s). Everyday practical help needs no card; health claims still do.
 - Backend (backend/): FastAPI + Postgres for optional accounts and backups. Backups are encrypted on the device (two PBKDF2 keys), so the server cannot read them; no password reset. The AI proxy stays a separate service.
+
+## 2026-12-09: пилот, режим сессии, уведомления, письмо недели, напарник
+- Пилот: только по согласию; случайный id (на сервере — хеш), дни открытия и общий балл WHO-5 в начале и через 14 дней. Без контрольной группы это не доказывает эффект.
+- Режим сессии: план считает код по карточкам, без ИИ.
+- Уведомления: web push, сервер знает только адрес доставки и час; расписание — GitHub Actions раз в час (может опаздывать). Адреса принимаются только от известных push-сервисов.
+- Напарник: до 5 человек по коду, прозвища из списка, только отмеченные дни; переписки нет, поэтому модерация не нужна.
+- «Удалить всё» сначала убирает записи на сервере (без сети они остаются).
+- Персонаж и растения — собственные SVG-рисунки.

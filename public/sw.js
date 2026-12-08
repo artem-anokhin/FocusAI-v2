@@ -35,3 +35,33 @@ self.addEventListener("fetch", (e) => {
     ),
   );
 });
+
+// Evening reminder. If there is an exam coming, the phone itself adds that: the server never knows.
+function examLine() {
+  return new Promise((resolve) => {
+    const open = indexedDB.open("focusai");
+    open.onerror = () => resolve(null);
+    open.onupgradeneeded = () => open.transaction.abort();
+    open.onsuccess = () => {
+      try {
+        const get = open.result.transaction("meta").objectStore("meta").get("exam");
+        get.onerror = () => resolve(null);
+        get.onsuccess = () => {
+          const e = get.result && get.result.value;
+          const days = e ? Math.ceil((new Date(e.date + "T00:00:00") - Date.now()) / 864e5) : -1;
+          resolve(days > 0 ? `До экзамена «${e.subject}» ${days} дн. Открой план на завтра.` : null);
+        };
+      } catch {
+        resolve(null);
+      }
+    };
+  });
+}
+self.addEventListener("push", (e) => {
+  const data = e.data ? e.data.json() : {};
+  e.waitUntil(examLine().then((line) => self.registration.showNotification(data.title || "FocusAI", { body: line || data.body, icon: "/icon-192.png", tag: "focusai-reminder" })));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.openWindow("/today/"));
+});

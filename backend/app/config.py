@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     max_backup_bytes: int = 2_000_000
     backups_kept: int = 5
     vercel_env: str = ""
+    vapid_public_key: str = ""  # empty → reminders are switched off
+    vapid_private_key: str = ""
+    vapid_contact: str = "https://focusai-v2.vercel.app"
+    cron_token: str = ""  # lets the scheduler ask for due reminders to be sent
 
     @property
     def origins(self) -> list[str]:

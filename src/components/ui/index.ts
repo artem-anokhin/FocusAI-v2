@@ -15,3 +15,5 @@ export * from "./BarChart";
 export * from "./CountUp";
 export * from "./SphereIcon";
 export * from "./EmptyState";
+export { Foku } from "./Foku";
+export { PlantIcon } from "./PlantIcon";

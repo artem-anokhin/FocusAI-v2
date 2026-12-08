@@ -10,6 +10,8 @@ import { useAppData } from "@/lib/hooks";
 import { deleteAll, exportAll, giveConsent, importAll, saveSettings, setMeta } from "@/lib/db";
 import { download, reminderIcs } from "@/lib/ics";
 import { cloudEnabled } from "@/lib/cloud";
+import { PushReminder } from "@/components/PushReminder";
+import { forgetOnServer } from "@/lib/forget";
 import { emptyWheel } from "@/lib/spheres";
 import type { Profile } from "@/lib/types";
 
@@ -70,6 +72,7 @@ export default function Settings() {
         <button type="button" className="btn ghost small mt-2.5" onClick={() => download("focusai-minutka.ics", reminderIcs(time, location.origin), "text/calendar")}>
           Добавить в календарь
         </button>
+        <PushReminder time={time} />
       </Card>
 
       <h2 className="eyebrow mt-1">Функции</h2>
@@ -136,11 +139,23 @@ export default function Settings() {
           />
         </Row>
         {cloudEnabled() && (
-          <Row>
-            <Link href="/me/account/" className="flex min-h-11 flex-1 items-center justify-between text-[14px] font-bold text-head">
-              Резервная копия <ChevronRight size={18} className="text-muted" aria-hidden />
-            </Link>
-          </Row>
+          <>
+            <Row>
+              <Link href="/me/account/" className="flex min-h-11 flex-1 items-center justify-between text-[14px] font-bold text-head">
+                Резервная копия <ChevronRight size={18} className="text-muted" aria-hidden />
+              </Link>
+            </Row>
+            <Row>
+              <Link href="/me/pilot/" className="flex min-h-11 flex-1 items-center justify-between text-[14px] font-bold text-head">
+                Участвовать в пилоте <ChevronRight size={18} className="text-muted" aria-hidden />
+              </Link>
+            </Row>
+            <Row>
+              <Link href="/me/partner/" className="flex min-h-11 flex-1 items-center justify-between text-[14px] font-bold text-head">
+                Напарник <ChevronRight size={18} className="text-muted" aria-hidden />
+              </Link>
+            </Row>
+          </>
         )}
         <Row>
           <Link href="/me/privacy/" className="flex min-h-11 flex-1 items-center justify-between text-[14px] font-bold text-head">
@@ -162,6 +177,7 @@ export default function Settings() {
                   className="chip"
                   style={{ background: "var(--low-ink)", color: "#fff" }}
                   onClick={async () => {
+                    await forgetOnServer();
                     await deleteAll();
                     router.push("/onboarding/welcome/");
                   }}

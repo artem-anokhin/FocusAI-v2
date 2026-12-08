@@ -2,10 +2,10 @@ import { META_NORM, normCheckin, normExperiment, normFocus, normGoal, normHabit,
 import Dexie, { liveQuery, type Table } from "dexie";
 import { useEffect, useState } from "react";
 import { THEME_CACHE_KEY } from "./theme";
-import type { ActiveFocus, Checkin, Consent, Experiment, FocusSession, Goal, Habit, Note, Profile, Settings, StartMap, TestResult } from "./types";
+import type { ActiveFocus, Checkin, Buddy, Consent, Exam, Letter, PilotState, Experiment, FocusSession, Goal, Habit, Note, Profile, Settings, StartMap, TestResult } from "./types";
 import { DEFAULT_SETTINGS } from "./types";
 
-type Meta = { key: "profile"; value: Profile } | { key: "consent"; value: Consent } | { key: "settings"; value: Settings } | { key: "startMap"; value: StartMap } | { key: "activeFocus"; value: ActiveFocus };
+type Meta = { key: "profile"; value: Profile } | { key: "consent"; value: Consent } | { key: "settings"; value: Settings } | { key: "startMap"; value: StartMap } | { key: "activeFocus"; value: ActiveFocus } | { key: "exam"; value: Exam } | { key: "pilot"; value: PilotState } | { key: "letter"; value: Letter } | { key: "buddy"; value: Buddy };
 type MetaKey = Meta["key"];
 type MetaValue<K extends MetaKey> = Extract<Meta, { key: K }>["value"];
 

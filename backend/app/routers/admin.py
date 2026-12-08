@@ -8,9 +8,9 @@ from sqlalchemy.orm import Session
 
 from ..config import get_settings
 from ..db import get_db
-from ..models import Backup, Feedback, User
+from ..models import Backup, Feedback, PilotDay, PilotMember, PilotScore, User
 from ..ratelimit import client_ip, hit
-from ..schemas import Count, Stats
+from ..schemas import Count, Pilot, Retention, Stats
 
 router = APIRouter(prefix="/admin", tags=["Статистика для команды"])
 
@@ -25,6 +25,28 @@ def admin(request: Request, x_admin_token: str = Header(default=""), db: Session
 def counts(db: Session, column, *where) -> list[Count]:
     query = select(column, func.count()).where(column.is_not(None), *where).group_by(column)
     return [Count(name=str(n), count=c) for n, c in db.execute(query.order_by(func.count().desc()).limit(10))]
+
+
+def pilot_stats(db: Session) -> Pilot:
+    today = datetime.now(UTC).date()
+    members = db.scalars(select(PilotMember)).all()
+    last: dict[int, int] = dict(
+        db.execute(select(PilotDay.member_id, func.max(PilotDay.day)).group_by(PilotDay.member_id)).all()
+    )
+    retention = []
+    for day in (3, 7, 14):
+        eligible = [m for m in members if (today - m.joined).days >= day]
+        returned = sum(1 for m in eligible if last.get(m.id, 0) >= day)
+        retention.append(Retention(day=day, eligible=len(eligible), returned=returned))
+    scores: dict[int, dict[str, int]] = {}
+    for row in db.scalars(select(PilotScore)):
+        scores.setdefault(row.member_id, {})[row.phase] = row.score
+    # Only people who answered both times: otherwise the two averages describe different groups.
+    pairs = [(s["start"], s["end"]) for s in scores.values() if {"start", "end"} <= s.keys()]
+    mean = (lambda i: round(sum(p[i] for p in pairs) / len(pairs), 1)) if pairs else (lambda i: None)
+    return Pilot(
+        members=len(members), retention=retention, paired=len(pairs), who5_start=mean(0), who5_end=mean(1)
+    )
 
 
 @router.get("/stats", response_model=Stats, dependencies=[Depends(admin)])
@@ -44,6 +66,7 @@ def stats(db: Session = Depends(get_db)) -> Stats:
         miss_reasons=counts(db, Feedback.reason),
         missed_cards=counts(db, Feedback.card_id, Feedback.rating == "down"),
         feedback_by_day=[Count(name=str(d), count=c) for d, c in by_day],
+        pilot=pilot_stats(db),
     )
 
 
@@ -74,6 +97,9 @@ document.getElementById("f").onsubmit = async (ev) => {
   table("Почему «мимо»", list(s.miss_reasons));
   table("Карточки в неудачных ответах", list(s.missed_cards));
   table("Оценки по дням", list(s.feedback_by_day));
+  const q = s.pilot;
+  table("Пилот", [["Участников", q.members], ...q.retention.map((r) => ["Вернулись на день " + r.day + " или позже", r.returned + " из " + r.eligible]),
+    ["Ответили дважды", q.paired], ["WHO-5 в начале", q.who5_start ?? "—"], ["WHO-5 через 2 недели", q.who5_end ?? "—"]]);
 };
 </script>"""
 

@@ -166,10 +166,10 @@ export async function replyTo(text: string, context: string[], name?: string, fe
   return { text: str(r.text, 900).replace(/\[имя\]/g, name ?? ""), cardId: r.cardId ?? undefined, ai: true };
 }
 
-export type WeekFacts = { dniSOtmetkoy: number; spalVSrednem?: string; dvigalsyaDney?: number; tihihZahodov?: number; tihihMinut?: number; luchshiyDen?: string; tipNedeli: string; otkrytie?: string };
+export type WeekFacts = { dniSOtmetkoy: number; spalVSrednem?: string; dvigalsyaDney?: number; tihihZahodov?: number; tihihMinut?: number; luchshiyDen?: string; tipNedeli: string; otkrytie?: string; svyazi?: string[]; cel?: string; proshloePismo?: string };
 
 /** Warm weekly conclusion. Only numbers already computed by code are sent; no free text. */
 export async function weekNarrative(f: WeekFacts, fetchImpl?: typeof fetch): Promise<{ text: string; cardId?: string } | null> {
   const r = await post<{ text?: string; cardId?: string | null }>("week", { stats: f }, fetchImpl, true);
-  return r?.text ? { text: str(r.text, 500), cardId: r.cardId ?? undefined } : null;
+  return r?.text ? { text: str(r.text, 900), cardId: r.cardId ?? undefined } : null;
 }

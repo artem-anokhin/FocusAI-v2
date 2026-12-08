@@ -4,6 +4,8 @@ import os
 os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", "sqlite:///./test.db")
 os.environ["JWT_SECRET"] = "test-secret-" + "x" * 40
 os.environ["ADMIN_TOKEN"] = "test-admin"
+os.environ["CRON_TOKEN"] = "test-cron"
+os.environ["VAPID_PUBLIC_KEY"] = "test-public"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

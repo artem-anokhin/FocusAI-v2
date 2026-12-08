@@ -56,3 +56,12 @@ export type StartMap = { wheel: Wheel; who5?: number; pss4?: number; readiness?:
 export type Consent = { at: number; version: number; ai: boolean };
 export type Settings = { theme: ThemeId; mode: Mode; plant: string; background: string; showAll: boolean; psychologist?: string };
 export const DEFAULT_SETTINGS: Settings = { theme: "d", mode: "system", plant: "sprout", background: "sky", showAll: false };
+
+/** «Режим сессии»: one upcoming exam and the plan steps already done (by date). */
+export type Exam = { subject: string; date: string; createdOn: string; done: string[] };
+/** Anonymous pilot participation, only after an explicit yes. */
+export type PilotState = { pid: string; joined: string; lastPing?: string; endDone?: boolean };
+/** The last «письмо недели», kept so the next one can look back at it. */
+export type Letter = { date: string; text: string; cardId?: string };
+/** Membership in a small study group: an invite code and a secret token, nothing about the person. */
+export type Buddy = { token: string; code: string; lastMark?: string };

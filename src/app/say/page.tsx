@@ -13,6 +13,7 @@ import { dayKey, fromKey } from "@/lib/dates";
 import { useSpeech } from "@/lib/speech";
 import { useAppData } from "@/lib/hooks";
 import { daySituation, personalContext } from "@/lib/situation";
+import { daysLeft } from "@/lib/exam";
 import { MISS_REASONS, type Checkin, type Note, type Reply } from "@/lib/types";
 
 const time = (at: number) => new Date(at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
@@ -80,11 +81,12 @@ export default function Say() {
     const focus = await db.focus.where("at").aboveOrEqual(startOfToday()).toArray();
     const previous = await db.checkins.where("date").below(dayKey()).reverse().limit(3).toArray();
     const personal = personalContext(await db.checkins.toArray(), await db.goals.toArray(), await db.habits.toArray(), dayKey(), (s) => anonymize(s, app.profile?.name));
+    const exam = (await db.meta.get("exam"))?.value;
     const rated = [...(await db.notes.orderBy("at").toArray()), ...local];
     const missedReplies = rated
       .flatMap((n) => (n.reply?.rating === "down" ? [{ reply: anonymize(n.reply.text.slice(0, 200), app.profile?.name), reason: n.reply.reason ?? "без причины" }] : []))
       .slice(-3);
-    const situation = { ...daySituation(new Date(), today, focus, notes.filter((n) => !n.crisis), previous.reverse()), ...personal, missedReplies };
+    const situation = { ...daySituation(new Date(), today, focus, notes.filter((n) => !n.crisis), previous.reverse()), ...personal, missedReplies, ...(exam && "subject" in exam && daysLeft(exam) >= 0 ? { exam: { subject: anonymize(exam.subject, app.profile?.name), daysLeft: daysLeft(exam) } } : {}) };
     const history = notes.filter((n) => !n.crisis).slice(-6).flatMap((n) => [`Человек: ${n.text}`, ...(n.reply ? [`Фоку: ${n.reply.text}`] : [])]);
     const reply: Reply = await replyTo(t, history, app.profile?.name, undefined, situation);
     if (stored && id != null) await write(() => db.notes.update(id as number, { reply }));

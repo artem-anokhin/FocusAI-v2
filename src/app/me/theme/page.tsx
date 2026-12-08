@@ -1,5 +1,5 @@
 "use client";
-import { Card, Chip, Screen, Segmented, TopBar } from "@/components/ui";
+import { Card, Chip, PlantIcon, Screen, Segmented, TopBar } from "@/components/ui";
 import { useTheme, type Mode, type ThemeId } from "@/lib/theme";
 import { useAppData } from "@/lib/hooks";
 import { db, hasConsent, saveSettings, useLive } from "@/lib/db";
@@ -64,7 +64,7 @@ export default function ThemePage() {
           return (
             <button key={p.id} type="button" role="radio" aria-checked={on} disabled={!open} onClick={() => save({ plant: p.id })} className="card cursor-pointer disabled:cursor-default" style={{ padding: "10px 4px", fontFamily: "inherit", ...(on ? { outline: "2px solid var(--ink-head)", outlineOffset: -2 } : {}) }}>
               {open ? (
-                <span className="mx-auto block h-[34px] w-[34px] -rotate-45 bg-good" style={{ borderRadius: "50% 50% 50% 0" }} aria-hidden />
+                <PlantIcon id={p.id} />
               ) : (
                 <span className="mx-auto block h-[34px] w-[34px] rounded-full" style={{ border: "2px dashed var(--accent)", boxSizing: "border-box" }} aria-hidden />
               )}
@@ -86,7 +86,7 @@ export default function ThemePage() {
           );
         })}
       </div>
-      <p className="note text-left">Растения и фоны открываются за регулярность — не за деньги. Пропуски ничего не отнимают. Графика — скоро.</p>
+      <p className="note text-left">Растения и фоны открываются за регулярность — не за деньги. Пропуски ничего не отнимают. Картинки фонов пока не нарисованы.</p>
     </Screen>
   );
 }

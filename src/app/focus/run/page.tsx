@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Orb } from "@/components/ui";
+import { Foku } from "@/components/ui";
 import { mmss, useCountdown } from "@/components/Timer";
 import { AMBIENTS, chime, playAmbient, type Ambient } from "@/lib/sound";
 import { db, hasConsent, write } from "@/lib/db";
@@ -164,7 +164,7 @@ export default function FocusRun() {
       </svg>
       {!p.aside && (
         <>
-          <Orb size={56} className="mt-2 opacity-90" />
+          <Foku size={96} tea className="mt-2" />
         </>
       )}
       {p.steps.length > 0 && (
