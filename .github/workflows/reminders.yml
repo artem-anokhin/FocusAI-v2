@@ -9,6 +9,7 @@ jobs:
   send:
     runs-on: ubuntu-latest
     steps:
-      - run: curl -fsS -m 60 -X POST https://focusai-api.vercel.app/push/send-due -H "x-cron-token: $CRON_TOKEN"
+      - run: |
+          curl -fsS -m 60 -X POST https://focusai-api.vercel.app/push/send-due -H "x-cron-token: $CRON_TOKEN"
         env:
           CRON_TOKEN: ${{ secrets.CRON_TOKEN }}

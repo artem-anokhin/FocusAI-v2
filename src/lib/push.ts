@@ -28,7 +28,10 @@ export async function enableReminder(localHour: number) {
   if (!res.ok) throw new Error("Напоминания пока не настроены");
   const { public_key } = (await res.json()) as { public_key: string };
   const registration = await navigator.serviceWorker.ready;
-  const sub = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(public_key) });
+  const sub = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(public_key) }).catch(() => {
+    // The browser's own message is English and technical.
+    throw new Error("Этот браузер не дал включить уведомления. Попробуй Chrome или добавь сайт на экран «Домой».");
+  });
   const { endpoint, keys } = sub.toJSON();
   await post("/push/subscribe", { endpoint, keys, hour_utc: toUtcHour(localHour) });
 }
