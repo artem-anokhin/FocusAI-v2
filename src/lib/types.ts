@@ -24,7 +24,8 @@ export type Checkin = {
   savedAt: number;
 };
 
-export type Reply = { text: string; cardId?: string; ai: boolean };
+export const MISS_REASONS = ["Не по делу", "Банально", "Слишком длинно", "Не так понял"] as const;
+export type Reply = { text: string; cardId?: string; ai: boolean; rating?: "up" | "down"; reason?: string };
 export type Note = { id?: number; at: number; text: string; crisis?: boolean; aiDraft?: string; reply?: Reply };
 export type Experiment = { id?: number; title: string; question: string; discoveryId?: string; startDate: string; days: Record<string, boolean>; status: "active" | "done" | "stopped" };
 export type Habit = { id?: number; title: string; createdAt: number; log: string[]; archived?: boolean };

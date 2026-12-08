@@ -7,13 +7,13 @@ import { CrisisCard } from "@/components/CrisisCard";
 import { addNote, checkinHasData, db, hasConsent, saveCheckin, useLive, write } from "@/lib/db";
 import { hasCrisisWording } from "@/lib/crisis";
 import { hintFor, type DayDraft } from "@/lib/dayDraft";
-import { dayDraft, replyTo } from "@/lib/ai";
+import { anonymize, dayDraft, replyTo, sendFeedback } from "@/lib/ai";
 import { AskPicks, type Answers } from "@/components/AskPicks";
 import { dayKey, fromKey } from "@/lib/dates";
 import { useSpeech } from "@/lib/speech";
 import { useAppData } from "@/lib/hooks";
-import { daySituation } from "@/lib/situation";
-import type { Checkin, Note, Reply } from "@/lib/types";
+import { daySituation, personalContext } from "@/lib/situation";
+import { MISS_REASONS, type Checkin, type Note, type Reply } from "@/lib/types";
 
 const time = (at: number) => new Date(at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
 const startOfToday = () => fromKey(dayKey()).getTime();
@@ -79,12 +79,27 @@ export default function Say() {
     const today = await db.checkins.get(dayKey());
     const focus = await db.focus.where("at").aboveOrEqual(startOfToday()).toArray();
     const previous = await db.checkins.where("date").below(dayKey()).reverse().limit(3).toArray();
-    const situation = daySituation(new Date(), today, focus, notes.filter((n) => !n.crisis), previous.reverse());
+    const personal = personalContext(await db.checkins.toArray(), await db.goals.toArray(), await db.habits.toArray(), dayKey(), (s) => anonymize(s, app.profile?.name));
+    const rated = [...(await db.notes.orderBy("at").toArray()), ...local];
+    const missedReplies = rated
+      .flatMap((n) => (n.reply?.rating === "down" ? [{ reply: anonymize(n.reply.text.slice(0, 200), app.profile?.name), reason: n.reply.reason ?? "без причины" }] : []))
+      .slice(-3);
+    const situation = { ...daySituation(new Date(), today, focus, notes.filter((n) => !n.crisis), previous.reverse()), ...personal, missedReplies };
     const history = notes.filter((n) => !n.crisis).slice(-6).flatMap((n) => [`Человек: ${n.text}`, ...(n.reply ? [`Фоку: ${n.reply.text}`] : [])]);
     const reply: Reply = await replyTo(t, history, app.profile?.name, undefined, situation);
     if (stored && id != null) await write(() => db.notes.update(id as number, { reply }));
     else setLocal((l) => l.map((n) => (n.at === note.at ? { ...n, reply } : n)));
     setPending((p) => p.filter((x) => x !== note.at));
+  };
+
+  const rate = async (note: Note, patch: Pick<Reply, "rating" | "reason">) => {
+    if (!note.reply) return;
+    const reply: Reply = { ...note.reply, ...patch };
+    if (note.id != null) await write(() => db.notes.update(note.id as number, { reply }));
+    else setLocal((l) => l.map((n) => (n.at === note.at ? { ...n, reply } : n)));
+    // "Мимо" is counted once the reason is picked.
+    if (reply.rating === "up" || reply.reason) void sendFeedback(reply);
+    else if (note.at === notes.at(-1)?.at) setTimeout(() => end.current?.scrollIntoView?.({ block: "end", behavior: "smooth" }), 80); // reasons must not hide under the input
   };
 
   const confirm = async () => {
@@ -126,7 +141,7 @@ export default function Say() {
           {n.crisis ? (
             <CrisisCard />
           ) : (
-            <ReplyBubble reply={n.reply ?? (pending.includes(n.at) ? null : { ...hintFor(n.text), ai: false })} />
+            <ReplyBubble reply={n.reply ?? (pending.includes(n.at) ? null : { ...hintFor(n.text), ai: false })} onRate={(patch) => void rate(n, patch)} />
           )}
         </div>
       ))}
@@ -184,7 +199,7 @@ export default function Say() {
   );
 }
 
-function ReplyBubble({ reply }: { reply: Reply | null }) {
+function ReplyBubble({ reply, onRate }: { reply: Reply | null; onRate: (patch: Pick<Reply, "rating" | "reason">) => void }) {
   const bubble = { borderRadius: "20px 20px 20px 6px", padding: "12px 16px" } as const;
   if (!reply)
     return (
@@ -210,6 +225,28 @@ function ReplyBubble({ reply }: { reply: Reply | null }) {
           </Link>{" "}
           · не является медицинской консультацией
         </p>
+      )}
+      {reply.ai && (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="Оценить ответ">
+          <Chip on={reply.rating === "up"} onClick={() => onRate({ rating: "up", reason: undefined })}>
+            Полезно
+          </Chip>
+          <Chip on={reply.rating === "down"} onClick={() => onRate({ rating: "down", reason: undefined })}>
+            Мимо
+          </Chip>
+          {reply.rating === "down" &&
+            !reply.reason &&
+            MISS_REASONS.map((r) => (
+              <Chip key={r} onClick={() => onRate({ rating: "down", reason: r })}>
+                {r}
+              </Chip>
+            ))}
+          {reply.rating && (reply.rating === "up" || reply.reason) && (
+            <span className="text-[11px] text-muted" role="status">
+              Спасибо, учту
+            </span>
+          )}
+        </div>
       )}
     </div>
   );

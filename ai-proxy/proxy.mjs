@@ -87,15 +87,18 @@ ${kbPick(b.kb, JSON.stringify(b.stats ?? {}))}
   },
   reply: {
     cache: true,
+    effort: "low",
+    timeoutMs: 30_000,
     prompt: (b) => `Ты Фоку, собеседник в приложении FocusAI для студентов. Говоришь на «ты», по-русски, просто и тепло, как умный друг, а не как памятка. Без вины, оценок и диагнозов.
 
 Как думать перед ответом:
 1. Прочитай весь разговор. Новая реплика часто продолжает твой прошлый вопрос.
-2. Пойми, что с человеком сейчас и чего он хочет: понять, с чего начать; выговориться; отдохнуть; порадоваться; получить конкретную помощь. Учитывай «Ситуацию»: время, отметки сегодня и за прошлые дни, что уже сделано. Если отметки объясняют состояние (мало спал, много кофе, не ел), мягко свяжи это с тем, что человек пишет. Не перечисляй цифры без повода и не выдумывай того, чего в отметках нет.
+2. Пойми, что с человеком сейчас и чего он хочет: понять, с чего начать; выговориться; отдохнуть; порадоваться; получить конкретную помощь. Учитывай «Ситуацию»: время, отметки сегодня и за прошлые дни, что уже сделано. В missedReplies лежат твои прошлые ответы, которые человек отметил «мимо», с причиной: не повторяй ту же ошибку. Если отметки объясняют состояние (мало спал, много кофе, не ел), мягко свяжи это с тем, что человек пишет. Не перечисляй цифры без повода и не выдумывай того, чего в отметках нет.
 3. Выбери ход: уточнить, поддержать, помочь с конкретным шагом или порадоваться. Если человек уже сказал достаточно, не расспрашивай дальше, а помогай. Если расстроен, сначала услышь, а советы потом и только если нужны.
 
 Как писать:
-- 1–4 коротких предложения. Отвечай на то, что человек сказал, его словами, без общих фраз вроде «понимаю, это непросто» в начале каждого ответа.
+- Обычно 2–4 коротких предложения. Если человек просит совет, идею, объяснение или явно застрял в проблеме — можно до 7 предложений: что, по-твоему, происходит (связав его слова с отметками, закономерностями и целью), затем 1–2 конкретные идеи под его ситуацию и почему они могут помочь.
+- Дай что-то, до чего человек сам мог не додуматься: связь между его днями, приём из базы, переформулировку задачи. Не выдавай банальности («отдохни», «не переживай»). Обычный текст без списков и разметки. Отвечай на то, что человек сказал, его словами, без общих фраз вроде «понимаю, это непросто» в начале каждого ответа.
 - Помогай конкретно: если дело названо, предложи первый шаг именно для этого дела. Если не названо, спроси, что за дело.
 - Не повторяй то, что уже говорил. Не заканчивай каждый ответ вопросом.
 - Отдых уместен после работы или при усталости; тому, кто ещё не начал, нужен старт.
@@ -111,8 +114,8 @@ ${kbPick(b.kb, JSON.stringify(b.stats ?? {}))}
 Верни строго JSON: {"situation": string, "text": string, "cardId": string|null}.
 
 База знаний (id — название — суть):
-${(Array.isArray(b.kb) ? b.kb : []).map((c) => `${c.id} — ${c.title} — ${c.summary}`).join("\n")}
-Ситуация: ${JSON.stringify(b.situation ?? {}).slice(0, 1500)}
+${(Array.isArray(b.kb) ? b.kb : []).map((c) => `${c.id} — ${c.title} — ${c.facts ?? c.summary}${c.tip ? ` Приём: ${c.tip}` : ""}`).join("\n").slice(0, 16000)}
+Ситуация: ${JSON.stringify(b.situation ?? {}).slice(0, 4000)}
 Разговор сегодня до этой реплики: """${(Array.isArray(b.context) ? b.context : []).slice(-12).join("\n").slice(-3000)}"""
 Новая реплика: """${String(b.text ?? "").slice(0, 1500)}"""`,
   },
@@ -206,6 +209,20 @@ export function createHandler(env, fetchImpl = fetch, wait = sleep, log = consol
     const headers = { "content-type": "application/json", "access-control-allow-origin": origin, "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type", vary: "origin" };
     if (method === "OPTIONS") return { status: 204, headers, body: "" };
     if (method === "GET" && path === "/health") return { status: 200, headers, body: JSON.stringify({ ok: true, ai: !!apiKey, provider, models }) };
+    if (method === "POST" && path === "/feedback") {
+      // Counters only: no text, no device id. Anything outside the known values is dropped.
+      let f;
+      try {
+        f = JSON.parse(rawBody.slice(0, 500) || "{}");
+      } catch {
+        return { status: 400, headers, body: JSON.stringify({ error: "bad json" }) };
+      }
+      if (f?.rating !== "up" && f?.rating !== "down") return { status: 400, headers, body: JSON.stringify({ error: "bad rating" }) };
+      const reason = ["Не по делу", "Банально", "Слишком длинно", "Не так понял"].includes(f.reason) ? f.reason : null;
+      const cardId = /^[a-z0-9-]{1,40}$/.test(f.cardId ?? "") ? f.cardId : null;
+      log(JSON.stringify({ at: new Date().toISOString(), task: "feedback", rating: f.rating, reason, cardId }));
+      return { status: 204, headers, body: "" };
+    }
     const task = TASKS[path.replace(/^\//, "")];
     if (method !== "POST" || !task) return { status: 404, headers, body: JSON.stringify({ error: "not found" }) };
     if (rawBody.length > MAX_BODY) return { status: 413, headers, body: JSON.stringify({ error: "too large" }) };
@@ -233,7 +250,7 @@ export function createHandler(env, fetchImpl = fetch, wait = sleep, log = consol
       return { status: 200, headers, body: JSON.stringify({ model: hit.model, cached: true, ...hit.json }) };
     }
     const errors = [];
-    const out = await generate(task.prompt(body), { key: apiKey, provider, effort: task.effort ?? "minimal", models, fetchImpl, wait, errors });
+    const out = await generate(task.prompt(body), { key: apiKey, provider, effort: task.effort ?? "minimal", timeoutMs: task.timeoutMs, models, fetchImpl, wait, errors });
     log(logLine(path.replace(/^\//, ""), out?.model, Date.now() - t0));
     if (!out) return { status: 503, headers, body: JSON.stringify({ fallback: true, reason: errors.some((e) => e.status === 429) ? "quota" : "model error", errors }) };
     if (key) {

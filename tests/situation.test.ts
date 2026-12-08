@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { daySituation } from "@/lib/situation";
+import { daySituation, personalContext } from "@/lib/situation";
 
 describe("daySituation", () => {
   test("empty day at 14:08 says nothing is done yet", () => {
@@ -21,5 +21,11 @@ describe("daySituation", () => {
   test("previous days carry real values", () => {
     const s = daySituation(new Date(2026, 11, 8, 9, 0), undefined, [], [], [{ date: "2026-12-07", tags: [], savedAt: 1, sleepHours: 4, coffee: 3 }]);
     expect(s.previousDays).toEqual([{ date: "2026-12-07", "сон, часов": 4, "кофе, чашек": 3 }]);
+  });
+  test("personal context: open goal and habits, with the name stripped", () => {
+    const p = personalContext([], [{ wish: "Артём ходит в зал", outcome: "", obstacle: "лень", plan: "после пар", createdAt: 1 }], [{ title: "вода", createdAt: 1, log: ["2026-12-08"] }], "2026-12-08", (s) => s.replace("Артём", "[имя]"));
+    expect(p.goal?.wish).toBe("[имя] ходит в зал");
+    expect(p.habits).toEqual([{ title: "вода", doneToday: true }]);
+    expect(p.patterns).toEqual([]);
   });
 });

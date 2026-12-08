@@ -76,3 +76,13 @@ test("kbPick keeps relevant records full and all ids valid", () => {
   expect(out).toContain("[sleep-hours] Часы сна: взрослым нужно 7-9 часов сна");
   expect(out).toContain("Допустимые cardId: sleep-hours, caffeine-timing");
 });
+
+test("feedback logs counters only: no text, no device", async () => {
+  const lines: string[] = [];
+  const h = createHandler({}, async () => new Response("{}"), async () => {}, (l: string) => lines.push(l));
+  const r = await h("POST", "/feedback", JSON.stringify({ rating: "down", reason: "Банально", cardId: "habits", text: "секрет", device: "d1" }), "");
+  expect(r.status).toBe(204);
+  expect(JSON.parse(lines[0])).toMatchObject({ task: "feedback", rating: "down", reason: "Банально", cardId: "habits" });
+  expect(lines[0]).not.toMatch(/секрет|d1/);
+  expect((await h("POST", "/feedback", JSON.stringify({ rating: "x" }), "")).status).toBe(400);
+});

@@ -1,4 +1,5 @@
-import type { Checkin, FocusSession, Note } from "./types";
+import { findDiscoveries } from "./discoveries";
+import type { Checkin, FocusSession, Goal, Habit, Note } from "./types";
 
 const REL = { "-1": "ниже обычного", "0": "как обычно", "1": "выше обычного" } as const;
 const BEDTIME = ["до 23", "23–00", "00–02", "после 2"] as const;
@@ -34,5 +35,19 @@ export function daySituation(now: Date, checkin: Checkin | undefined, focus: Foc
     focusToday: { started: focus.length, finished: finished.length, minutesFinished: finished.reduce((s, f) => s + f.minutes, 0) },
     notesToday: notes.length,
     previousDays: previous.slice(-3).map((c) => ({ date: c.date, ...facts(c) })),
+  };
+}
+
+/** What the app already knows about this person: patterns computed by code, the current goal, habits.
+ *  `clean` strips the name from the person's own words before they leave the device. */
+export function personalContext(history: Checkin[], goals: Goal[], habits: Habit[], today: string, clean: (s: string) => string) {
+  const goal = goals.filter((g) => !g.done).at(-1);
+  return {
+    patterns: findDiscoveries(history)
+      .sort((a, b) => Math.abs(b.rho) - Math.abs(a.rho))
+      .slice(0, 4)
+      .map((d) => `${d.text} (по ${d.days} дням, связь, не причина)`),
+    ...(goal ? { goal: { wish: clean(goal.wish), obstacle: clean(goal.obstacle), plan: clean(goal.plan) } } : {}),
+    habits: habits.filter((h) => !h.archived).map((h) => ({ title: clean(h.title), doneToday: h.log.includes(today) })),
   };
 }

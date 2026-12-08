@@ -47,7 +47,7 @@ export function normCheckin(raw: unknown): Checkin {
 export const normNote = (raw: unknown): Note => {
   const n = obj(raw);
   const r = obj(n.reply);
-  const reply = typeof r.text === "string" && r.text ? clean({ text: r.text, cardId: typeof r.cardId === "string" ? r.cardId : undefined, ai: r.ai === true }) : undefined;
+  const reply = typeof r.text === "string" && r.text ? clean({ text: r.text, cardId: typeof r.cardId === "string" ? r.cardId : undefined, ai: r.ai === true, rating: r.rating === "up" || r.rating === "down" ? (r.rating as "up" | "down") : undefined, reason: typeof r.reason === "string" ? r.reason : undefined }) : undefined;
   return clean({ id: num(n.id), at: num(n.at) ?? 0, text: str(n.text), crisis: bool(n.crisis), aiDraft: typeof n.aiDraft === "string" ? n.aiDraft : undefined, reply });
 };
 

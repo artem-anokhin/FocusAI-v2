@@ -13,7 +13,7 @@ import { SPHERES } from "./spheres";
 export const PROXY_URL = (process.env.NEXT_PUBLIC_AI_PROXY_URL ?? "").replace(/\/$/, "");
 export const aiEnabled = () => !!PROXY_URL;
 
-const KB = CARDS.map((c) => ({ id: c.id, title: c.title, summary: c.summary }));
+const KB = CARDS.map((c) => ({ id: c.id, title: c.title, summary: c.summary, facts: c.body.join(" "), tip: c.tryThis }));
 
 /** Anonymous per-install id for the proxy's daily quota. No personal data, resettable by clearing site data. */
 function deviceId(): string {
@@ -45,6 +45,16 @@ async function post<T>(path: string, body: unknown, fetchImpl: typeof fetch = fe
     return null;
   } finally {
     clearTimeout(t);
+  }
+}
+
+/** Counts how replies land: the rating, the reason and the card id. Never any text. */
+export async function sendFeedback(reply: Pick<Reply, "rating" | "reason" | "cardId">, fetchImpl: typeof fetch = fetch) {
+  if (!PROXY_URL) return;
+  try {
+    await fetchImpl(`${PROXY_URL}/feedback`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ rating: reply.rating, reason: reply.reason, cardId: reply.cardId }), keepalive: true });
+  } catch {
+    // a lost counter is fine
   }
 }
 
@@ -150,7 +160,7 @@ export async function replyTo(text: string, context: string[], name?: string, fe
   if (hasCrisisWording(text)) return rule;
   const r = await post<{ text: string; cardId?: string | null }>("reply", { text: anonymize(text, name), context: context.map((c) => anonymize(c, name)), situation: situation ?? {} }, fetchImpl, true);
   if (!r?.text) return rule;
-  return { text: str(r.text, 400).replace(/\[имя\]/g, name ?? ""), cardId: r.cardId ?? undefined, ai: true };
+  return { text: str(r.text, 900).replace(/\[имя\]/g, name ?? ""), cardId: r.cardId ?? undefined, ai: true };
 }
 
 export type WeekFacts = { dniSOtmetkoy: number; spalVSrednem?: string; dvigalsyaDney?: number; tihihZahodov?: number; tihihMinut?: number; luchshiyDen?: string; tipNedeli: string; otkrytie?: string };
