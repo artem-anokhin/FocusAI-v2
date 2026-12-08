@@ -9,3 +9,4 @@ playwright-report
 ai-proxy/.env
 .env*
 !.env.example
+backend

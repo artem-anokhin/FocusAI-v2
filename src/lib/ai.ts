@@ -2,6 +2,7 @@ import { parseStoryLocal, type ParsedStory } from "./parseStory";
 import { ASKABLE, dayDraftLocal, type CheckinAsk, type DayDraft } from "./dayDraft";
 import { hasCrisisWording } from "./crisis";
 import { hintFor } from "./dayDraft";
+import { API_URL } from "./cloud";
 export type { CheckinAsk };
 import type { Reply } from "./types";
 import { CARDS, cardExists, type KnowledgeCard } from "./library";
@@ -50,9 +51,11 @@ async function post<T>(path: string, body: unknown, fetchImpl: typeof fetch = fe
 
 /** Counts how replies land: the rating, the reason and the card id. Never any text. */
 export async function sendFeedback(reply: Pick<Reply, "rating" | "reason" | "cardId">, fetchImpl: typeof fetch = fetch) {
-  if (!PROXY_URL) return;
+  const url = API_URL || PROXY_URL; // the API stores the counters; the proxy only logs them
+  if (!url) return;
   try {
-    await fetchImpl(`${PROXY_URL}/feedback`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ rating: reply.rating, reason: reply.reason, cardId: reply.cardId }), keepalive: true });
+    const card = API_URL ? { card_id: reply.cardId } : { cardId: reply.cardId };
+    await fetchImpl(`${url}/feedback`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ rating: reply.rating, reason: reply.reason, ...card }), keepalive: true });
   } catch {
     // a lost counter is fine
   }

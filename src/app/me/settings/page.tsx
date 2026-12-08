@@ -9,6 +9,7 @@ import { Card, Screen, Segmented, Toggle, TopBar } from "@/components/ui";
 import { useAppData } from "@/lib/hooks";
 import { deleteAll, exportAll, giveConsent, importAll, saveSettings, setMeta } from "@/lib/db";
 import { download, reminderIcs } from "@/lib/ics";
+import { cloudEnabled } from "@/lib/cloud";
 import { emptyWheel } from "@/lib/spheres";
 import type { Profile } from "@/lib/types";
 
@@ -134,6 +135,13 @@ export default function Settings() {
             }}
           />
         </Row>
+        {cloudEnabled() && (
+          <Row>
+            <Link href="/me/account/" className="flex min-h-11 flex-1 items-center justify-between text-[14px] font-bold text-head">
+              Резервная копия <ChevronRight size={18} className="text-muted" aria-hidden />
+            </Link>
+          </Row>
+        )}
         <Row>
           <Link href="/me/privacy/" className="flex min-h-11 flex-1 items-center justify-between text-[14px] font-bold text-head">
             Как работает AI и приватность <ChevronRight size={18} className="text-muted" aria-hidden />

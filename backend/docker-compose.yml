@@ -1,0 +1,25 @@
+# Local run: docker compose up --build → http://localhost:8000/docs
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: focusai
+      POSTGRES_PASSWORD: focusai
+      POSTGRES_DB: focusai
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U focusai"]
+      interval: 3s
+      retries: 20
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://focusai:focusai@db:5432/focusai
+      JWT_SECRET: local-docker-secret-not-for-production-000
+      ADMIN_TOKEN: local-admin
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  dbdata:
