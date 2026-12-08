@@ -48,3 +48,6 @@ TEST_DATABASE_URL=postgresql://focusai:focusai@localhost:5432/focusai .venv/bin/
 ## Деплой (Vercel + Neon)
 Переменные: `DATABASE_URL`, `JWT_SECRET`, `ADMIN_TOKEN`, `ALLOWED_ORIGINS`. Миграции: `alembic upgrade head` с боевым `DATABASE_URL`.
 Затем у приложения задать `NEXT_PUBLIC_API_URL` и передеплоить.
+
+Боевой сервер: https://focusai-api.vercel.app/docs · статистика: https://focusai-api.vercel.app/admin
+Не добавляйте `pyproject.toml` без списка зависимостей: Vercel тогда не читает `requirements.txt`.

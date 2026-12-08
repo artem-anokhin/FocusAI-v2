@@ -1,15 +1,10 @@
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["."]
-
-[tool.ruff]
 line-length = 110
 target-version = "py312"
 
-[tool.ruff.lint]
+[lint]
 select = ["E", "F", "I", "UP", "B", "S"]
 ignore = ["B008"]  # FastAPI's Depends() in defaults is the documented style
 
-[tool.ruff.lint.per-file-ignores]
+[lint.per-file-ignores]
 "tests/*" = ["S"]
 "app/routers/admin.py" = ["E501"]  # embedded HTML page

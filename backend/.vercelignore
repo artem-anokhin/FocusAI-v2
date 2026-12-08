@@ -3,3 +3,5 @@ tests
 *.db
 .env*
 __pycache__
+pytest.ini
+ruff.toml
