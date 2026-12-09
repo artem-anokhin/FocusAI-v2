@@ -3,7 +3,7 @@ import { Phone } from "lucide-react";
 import { HELP_LINES } from "@/lib/crisis";
 
 /** Always available help card: 111 · 150 · university psychologist. */
-export function CrisisCard({ compact, line }: { compact?: boolean; line?: boolean }) {
+export function CrisisCard({ compact, line, calm }: { compact?: boolean; line?: boolean; calm?: boolean }) {
   if (line)
     return (
       <p className="note text-left" style={{ color: "var(--low-title)" }}>
@@ -20,9 +20,9 @@ export function CrisisCard({ compact, line }: { compact?: boolean; line?: boolea
       </div>
     );
   return (
-    <section className="card t4" role="alert" aria-label="Помощь рядом">
-      <h2>Похоже, сейчас очень тяжело. Ты не один</h2>
-      <p>Поговори с живым человеком — это бесплатно и анонимно.</p>
+    <section className="card t4" role={calm ? "region" : "alert"} aria-label="Помощь рядом">
+      <h2>{calm ? "Если тяжело, ты не один" : "Похоже, сейчас очень тяжело. Ты не один"}</h2>
+      <p>{calm ? "Поговори с живым человеком. Это бесплатно, анонимно и можно в любое время." : "Поговори с живым человеком — это бесплатно и анонимно."}</p>
       <div className="mt-3 flex flex-col gap-2">
         {HELP_LINES.map((l) => (
           <a key={l.phone} href={`tel:${l.phone}`} className="btn ghost small" style={{ justifyContent: "flex-start" }}>

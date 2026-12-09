@@ -19,8 +19,7 @@ export default function Insights() {
 
   return (
     <Screen tab="insights" loading={!app.ready} gap={16}>
-      <p className="kicker">Открытия</p>
-      <h1 className="title">Моя инструкция</h1>
+      <h1 className="title">Инструкция</h1>
       <InsightsTabs active="discoveries" />
       {app.ready && !app.unlocked("discoveries") ? (
         <Locked feature="discoveries" days={app.days} />

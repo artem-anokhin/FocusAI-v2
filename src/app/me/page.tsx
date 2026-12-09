@@ -36,7 +36,7 @@ export default function Me() {
           </p>
           {p?.status && (
             <div className="mt-2 flex gap-1.5">
-              <Chip style={{ padding: "5px 10px", fontSize: 11 }}>{p.status}</Chip>
+              <Chip style={{ padding: "5px 10px", fontSize: 11, background: "var(--on-dark-bg)", color: "var(--on-dark-ink)" }}>{p.status}</Chip>
             </div>
           )}
         </div>

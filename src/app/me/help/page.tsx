@@ -15,7 +15,7 @@ export default function Help() {
   return (
     <Screen>
       <TopBar back="/me/" title="Помощь" />
-      <CrisisCard />
+      <CrisisCard calm />
       <Card>
         <h2>Психолог вуза</h2>
         <p>Во многих вузах есть бесплатный психолог. Контакт обычно знают в деканате или студенческом совете. Запиши его сюда, чтобы был под рукой.</p>
