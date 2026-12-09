@@ -13,7 +13,11 @@ export type Draft = {
   ai: boolean;
   questions: { field: string; question: string; options: string[] }[];
   answers: Record<string, string>;
-  quickTopic?: string;
+  quickTopics?: string[];
+  /** Own words on the quick path; becomes the story the AI reads. */
+  quickNote?: string;
+  /** Spheres the person wants to improve first (full path). */
+  priorities?: SphereId[];
   status?: string;
   facts: string[];
   goals: string[];

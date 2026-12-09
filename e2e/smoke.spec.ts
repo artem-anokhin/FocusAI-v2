@@ -12,6 +12,6 @@ test("tab bar navigates between sections", async ({ page }) => {
   await page.getByRole("link", { name: "Назад" }).click();
   await nav.getByRole("link", { name: "Рост" }).click();
   await expect(page).toHaveURL(/\/growth\/$/);
-  await nav.getByRole("link", { name: "Я", exact: true }).click();
-  await expect(nav.getByRole("link", { name: "Я", exact: true })).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("link", { name: "Профиль", exact: true }).click();
+  await expect(nav.getByRole("link", { name: "Профиль", exact: true })).toHaveAttribute("aria-current", "page");
 });

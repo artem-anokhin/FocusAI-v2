@@ -1,4 +1,4 @@
-import { Armchair, BookOpen, CalendarClock, Coffee, Footprints, Hourglass, Moon, Smile, Target, Utensils, Wind, type LucideIcon } from "lucide-react";
+import { Armchair, BookOpen, CalendarClock, Coffee, Footprints, GraduationCap, Hourglass, Moon, Smile, Target, Users, Utensils, Wind, Zap, type LucideIcon } from "lucide-react";
 
 /** One icon set for spheres and topics: lucide, same stroke, in a tinted square. */
 const ICONS: Record<string, { icon: LucideIcon; tint: number }> = {
@@ -13,6 +13,10 @@ const ICONS: Record<string, { icon: LucideIcon; tint: number }> = {
   stress: { icon: Wind, tint: 4 },
   routine: { icon: CalendarClock, tint: 2 },
   procrastination: { icon: Hourglass, tint: 3 },
+  energy: { icon: Zap, tint: 5 },
+  move: { icon: Footprints, tint: 2 },
+  exams: { icon: GraduationCap, tint: 1 },
+  social: { icon: Users, tint: 4 },
 };
 
 export function SphereIcon({ id, size = 30, on = false }: { id: string; size?: number; on?: boolean }) {

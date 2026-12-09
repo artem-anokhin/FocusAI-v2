@@ -48,6 +48,8 @@ export type Profile = {
   pss4?: number;
   readiness?: number;
   need?: string;
+  /** Topics picked on the quick start (labels), shown to the AI. */
+  topics?: string[];
   plan: string[];
   plantName?: string;
   createdAt: number;

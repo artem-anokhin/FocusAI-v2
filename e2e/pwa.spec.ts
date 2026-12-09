@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("works offline after the first visit (PWA), data stays", async ({ page, context }) => {
   await page.goto("/onboarding/question/");
-  await page.getByRole("radio", { name: /Сон/ }).click();
+  await page.getByRole("checkbox", { name: /Сон/ }).click();
   await page.getByRole("link", { name: "Дальше" }).click();
   await page.getByRole("button", { name: "Посадить росток" }).click();
   await expect(page).toHaveURL(/\/today\/$/);

@@ -15,8 +15,10 @@ const BY_SPHERE: Record<SphereId, NeedId> = { sleep: "sleep", rest: "rest", stat
 const ORDER: SphereId[] = ["sleep", "rest", "state", "activity", "food", "caffeine", "study"];
 
 /** Main need: high stress first, then the weakest sphere (ties by ORDER). */
-export function mainNeed(wheel: Wheel, scales: Scales = {}): NeedId {
+export function mainNeed(wheel: Wheel, scales: Scales = {}, priorities: SphereId[] = []): NeedId {
   if (scales.pss4 != null && scales.pss4 >= THRESHOLDS.pss4High) return "calm";
+  // What the person asked to improve first beats the lowest score.
+  if (priorities[0]) return BY_SPHERE[priorities[0]];
   const min = Math.min(...SPHERES.map((s) => wheel[s.id]));
   const id = ORDER.find((s) => wheel[s] === min) ?? "sleep";
   return BY_SPHERE[id];

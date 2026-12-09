@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 
 async function onboard(page: Page) {
   await page.goto("/onboarding/question/");
-  await page.getByRole("radio", { name: /Сон/ }).click();
+  await page.getByRole("checkbox", { name: /Сон/ }).click();
   await page.getByRole("link", { name: "Дальше" }).click();
   await page.getByRole("button", { name: "Посадить росток" }).click();
   await expect(page).toHaveURL(/\/today\/$/);

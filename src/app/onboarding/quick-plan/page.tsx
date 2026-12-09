@@ -5,7 +5,7 @@ import { Button, Card, Screen, Toggle, TopBar } from "@/components/ui";
 import { PlanSteps } from "@/components/PlanSteps";
 import { CrisisCard } from "@/components/CrisisCard";
 import { useOnboarding } from "@/lib/onboarding";
-import { QUICK_PLANS, type QuickTopic } from "@/lib/plans";
+import { quickPlan } from "@/lib/plans";
 import { finishOnboarding } from "@/lib/finish";
 import { setGuest } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
@@ -15,7 +15,7 @@ export default function QuickPlan() {
   const router = useRouter();
   const { theme, mode } = useTheme();
   const [store, setStore] = useState(true);
-  const plan = QUICK_PLANS[(draft.quickTopic as QuickTopic) ?? "sleep"] ?? QUICK_PLANS.sleep;
+  const plan = quickPlan(draft.quickTopics ?? []);
 
   const plant = async () => {
     await finishOnboarding(draft, plan.steps, store, { theme, mode });

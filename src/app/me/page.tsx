@@ -22,7 +22,7 @@ export default function Me() {
   return (
     <Screen tab="me" loading={!app.ready} gap={16}>
       <div className="flex items-center justify-between">
-        <h1 className="title">Я</h1>
+        <h1 className="title">Профиль</h1>
         <Link href="/me/settings/" className="ib" aria-label="Настройки">
           <Settings size={20} aria-hidden />
         </Link>

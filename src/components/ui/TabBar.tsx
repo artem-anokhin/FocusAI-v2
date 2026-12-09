@@ -8,7 +8,7 @@ const tabs = [
   { key: "today", label: "Сегодня", href: "/today/", Icon: House },
   { key: "insights", label: "Инструкция", href: "/insights/", Icon: Lightbulb },
   { key: "growth", label: "Рост", href: "/growth/", Icon: Sprout },
-  { key: "me", label: "Я", href: "/me/", Icon: UserRound },
+  { key: "me", label: "Профиль", href: "/me/", Icon: UserRound },
 ] as const;
 
 function Tab({ t, active }: { t: (typeof tabs)[number]; active: boolean }) {

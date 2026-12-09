@@ -10,7 +10,17 @@ import { useSpeech } from "@/lib/speech";
 import { hasCrisisWording } from "@/lib/crisis";
 import { parseStory } from "@/lib/ai";
 
-const HINTS = ["Чем занят", "Как спишь", "Что откладываешь", "Что тревожит", "Чего хочется"];
+const HINTS = [
+  "Чем занят",
+  "Как спишь",
+  "Как питаюсь",
+  "Сколько двигаюсь",
+  "Что откладываю",
+  "Что тревожит",
+  "Что радует",
+  "С кем общаюсь",
+  "Чего хочется",
+];
 const BARS = [10, 22, 30, 16, 24, 12, 26, 18, 8, 8, 8];
 
 export default function Intro() {
@@ -45,7 +55,9 @@ export default function Intro() {
       <p className="kicker text-[14px] leading-[1.45]">Как другу. Голосом или текстом — как удобнее. Можно про это:</p>
       <div className="flex flex-wrap gap-1.5">
         {HINTS.map((h) => (
-          <Chip key={h}>{h}</Chip>
+          <Chip key={h} onClick={() => update((d) => (d.story.includes(`${h}: `) ? d : { story: `${d.story}${d.story && !d.story.endsWith(" ") ? " " : ""}${h}: ` }))}>
+            {h}
+          </Chip>
         ))}
       </div>
       <div className="card flex flex-1 flex-col" style={{ padding: 18, minHeight: 260 }}>

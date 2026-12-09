@@ -65,6 +65,7 @@ export function aboutMe(p: Profile, clean: (s: string) => string) {
     ...(p.story ? { inTheirWords: clean(p.story).slice(0, 400) } : {}),
     ...(p.goals.length ? { wants: p.goals.map((g) => clean(g)).slice(0, 3) } : {}),
     ...(weak.length ? { weakestAreasByOwnRating: weak } : {}),
+    ...(p.topics?.length ? { saysItBothersThem: p.topics } : {}),
     ...(p.need && p.need in NEED_LABEL ? { mainNeed: NEED_LABEL[p.need as NeedId] } : {}),
   };
 }

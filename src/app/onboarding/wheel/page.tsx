@@ -65,6 +65,21 @@ export default function WheelStep() {
           );
         })}
       </div>
+      <div className="card" style={{ padding: 16 }}>
+        <h2 id="prio">Что улучшить в первую очередь?</h2>
+        <p className="mt-1">Выбери до трёх, по желанию. Подсказки начнутся с них.</p>
+        <div role="group" aria-labelledby="prio" className="mt-2 flex flex-wrap gap-1.5">
+          {SPHERES.map((s) => {
+            const chosen = draft.priorities ?? [];
+            const on = chosen.includes(s.id);
+            return (
+              <Chip key={s.id} on={on} onClick={() => update({ priorities: on ? chosen.filter((x) => x !== s.id) : chosen.length < 3 ? [...chosen, s.id] : chosen })}>
+                {s.label}
+              </Chip>
+            );
+          })}
+        </div>
+      </div>
       <div className="flex-1" />
       <Button href="/onboarding/survey/">Дальше</Button>
       <Link href="/onboarding/plan/" className="kicker flex min-h-11 items-center justify-center underline">

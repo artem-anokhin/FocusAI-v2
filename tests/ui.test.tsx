@@ -28,6 +28,6 @@ test("radar labels values", () => {
 
 test("tab bar marks current tab", () => {
   render(<TabBar active="me" />);
-  expect(screen.getByRole("link", { name: "Я" })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("link", { name: "Профиль" })).toHaveAttribute("aria-current", "page");
   expect(screen.getByRole("link", { name: "Скажи" })).toBeInTheDocument();
 });
