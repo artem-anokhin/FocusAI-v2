@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { TreePine } from "lucide-react";
 import { plantedTrees } from "@/lib/mission";
 import { Card, Chip, PlantIcon, Screen } from "@/components/ui";
+import { GrowthScene, sceneSky } from "@/components/GrowthScene";
 import { useAppData } from "@/lib/hooks";
 import { saveSettings, hasConsent } from "@/lib/db";
 import { BACKGROUNDS, FEATURE_LABEL, featuresOn, PLANTS, STAGES, stageFor } from "@/lib/unlocks";
@@ -71,14 +72,11 @@ export default function Growth() {
       <Card
         className="glow relative overflow-hidden"
         style={{
-          padding: 20,
-          background: "linear-gradient(160deg, color-mix(in srgb, var(--accent) 26%, var(--card-bg)), var(--card-bg) 72%)",
+          padding: "20px 20px 72px",
+          background: `linear-gradient(160deg, color-mix(in srgb, ${sceneSky(app.settings.background)} 45%, var(--card-bg)), var(--card-bg) 72%)`,
         }}
       >
-        <svg className="pointer-events-none absolute inset-x-0 bottom-0 w-full" height="54" viewBox="0 0 390 54" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 30 C70 12 140 22 210 30 S330 18 390 26 V54 H0Z" fill="color-mix(in srgb, var(--good) 16%, transparent)" />
-          <path d="M0 42 C80 28 170 36 250 40 S350 32 390 38 V54 H0Z" fill="color-mix(in srgb, var(--accent) 12%, transparent)" />
-        </svg>
+        <GrowthScene id={app.settings.background} />
         <div className="relative flex items-center gap-4">
           {app.settings.plant && app.settings.plant !== "sprout" && app.days >= 7 ? <PlantIcon id={app.settings.plant} size={104} /> : <StageGlyph stage={cur.label} size={104} />}
           <div className="flex-1">

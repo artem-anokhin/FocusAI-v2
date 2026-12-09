@@ -75,33 +75,6 @@ export default function Today() {
         })}
       </ol>
 
-      <Card dark style={{ padding: 20 }}>
-        <p className="eyebrow" style={{ color: "var(--dark-muted)" }}>
-          Минутка · 1 мин
-        </p>
-        <h2 style={{ fontSize: 20, margin: "6px 0 14px" }}>{doneToday ? "День отмечен. Спасибо!" : "Как прошёл день?"}</h2>
-        <Link href="/minutka/" className="btn" style={{ background: "var(--on-dark-bg)", color: "var(--on-dark-ink)", padding: 13, boxShadow: "none" }}>
-          {doneToday ? "Поправить" : "Отметить"}
-        </Link>
-      </Card>
-
-      {upcoming && (
-        <Card href="/exam/" tint={1}>
-          <p className="eyebrow">
-            {upcoming.subject} · {daysLeft(upcoming, today) === 0 ? "сегодня" : `через ${days(daysLeft(upcoming, today))}`}
-          </p>
-          <h2 className="mt-1.5">{step?.title ?? "План подготовки"}</h2>
-          {step && <p>{step.text}</p>}
-        </Card>
-      )}
-
-      {pilot && endDue(pilot, today) && (
-        <Card href="/me/pilot/">
-          <h2>Прошло две недели</h2>
-          <p>Ответь ещё раз на 5 вопросов — так мы узнаем, помогает ли приложение.</p>
-        </Card>
-      )}
-
       {paused && (
         <Card href="/focus/run/?resume=1" className="flex items-center gap-3">
           <span className="ib flex-none" style={{ background: "var(--chip-on-bg)", color: "var(--chip-on-ink)" }} aria-hidden>
@@ -113,6 +86,48 @@ export default function Today() {
               {paused.task || "Тихий заход"} · осталось {Math.ceil(paused.leftSec / 60)} мин
             </p>
           </div>
+        </Card>
+      )}
+
+      {doneToday ? (
+        <Card className="flex items-center gap-3" style={{ padding: 14 }}>
+          <span className="ib flex-none" style={{ background: "var(--good)", color: "#0f2d1d" }} aria-hidden>
+            <DrawCheck />
+          </span>
+          <div className="flex-1">
+            <h2>День отмечен. Спасибо!</h2>
+          </div>
+          <Link href="/minutka/" className="note inline-flex min-h-11 items-center underline">
+            Поправить
+          </Link>
+        </Card>
+      ) : (
+      <Card dark style={{ padding: 20 }}>
+        <p className="eyebrow" style={{ color: "var(--dark-muted)" }}>
+          Минутка · 1 мин
+        </p>
+        <h2 style={{ fontSize: 20, margin: "6px 0 14px" }}>Как прошёл день?</h2>
+        <Link href="/minutka/" className="btn" style={{ background: "var(--on-dark-bg)", color: "var(--on-dark-ink)", padding: 13, boxShadow: "none" }}>
+          Отметить
+        </Link>
+      </Card>
+
+      )}
+
+      {upcoming && (
+        <Card href="/exam/" dark={doneToday} tint={doneToday ? undefined : 1}>
+          <p className="eyebrow" style={doneToday ? { color: "var(--dark-muted)" } : undefined}>
+            {upcoming.subject} · {daysLeft(upcoming, today) === 0 ? "сегодня" : `через ${days(daysLeft(upcoming, today))}`}
+          </p>
+          <h2 className="mt-1.5">{step?.title ?? "План подготовки"}</h2>
+          {step && <p>{step.text}</p>}
+        </Card>
+      )}
+
+      {pilot && endDue(pilot, today) && (
+        <Card href="/me/pilot/">
+          <h2>Прошло две недели</h2>
+          <p>Ответь ещё раз на 5 вопросов — так мы узнаем, помогает ли приложение.</p>
         </Card>
       )}
 
