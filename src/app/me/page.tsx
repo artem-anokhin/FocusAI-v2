@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
 import { Settings } from "lucide-react";
-import { Card, Chip, List, ListRow, Orb, Radar, Screen } from "@/components/ui";
+import { Card, Chip, List, ListRow, Foku, Radar, Screen } from "@/components/ui";
 import { useAppData } from "@/lib/hooks";
 import { db, useLive } from "@/lib/db";
 import { stageFor } from "@/lib/unlocks";
 import { SPHERES } from "@/lib/spheres";
 import { dayKey } from "@/lib/dates";
+import { cloudEnabled } from "@/lib/cloud";
+import { isDemo } from "@/lib/db";
 
 export default function Me() {
   const app = useAppData();
@@ -26,7 +28,7 @@ export default function Me() {
         </Link>
       </div>
       <Card dark className="flex items-center gap-3.5" style={{ padding: 18 }}>
-        <Orb size={56} />
+        <Foku size={64} />
         <div className="flex-1">
           <h2 style={{ fontSize: 18 }}>{p?.name ?? "Привет!"}</h2>
           <p>
@@ -67,6 +69,16 @@ export default function Me() {
           <h2>Заметки</h2>
           <p>{notes ? `${notes} из «Скажи»` : "Мысли из «Скажи»"}</p>
         </Card>
+        <Card href="/exam/">
+          <h2>Режим сессии</h2>
+          <p>План подготовки к экзамену</p>
+        </Card>
+        {cloudEnabled() && !isDemo() && (
+          <Card href="/me/partner/">
+            <h2>Напарник</h2>
+            <p>Отмечаться вместе, без переписки</p>
+          </Card>
+        )}
       </div>
       <Card href="/me/theme/" className="flex items-center gap-3">
         <span className="flex flex-none" aria-hidden>
@@ -83,6 +95,7 @@ export default function Me() {
         </span>
       </Card>
       <List>
+        {cloudEnabled() && !isDemo() && <ListRow title="Участвовать в пилоте" href="/me/pilot/" />}
         <ListRow title="Настройки и данные" href="/me/settings/" />
         <ListRow title="Помощь · 111 · 150 · психолог вуза" href="/me/help/" last />
       </List>

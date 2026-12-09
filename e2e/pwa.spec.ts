@@ -11,7 +11,7 @@ test("works offline after the first visit (PWA), data stays", async ({ page, con
   await page.waitForLoadState("networkidle");
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Привет!" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^(Доброй ночи|Доброе утро|Добрый день|Добрый вечер)/ })).toBeVisible();
   expect(await page.evaluate(() => navigator.onLine)).toBe(false);
   const manifest = await context.request.get("/manifest.webmanifest").catch(() => null);
   expect(manifest === null || manifest.ok()).toBeTruthy();

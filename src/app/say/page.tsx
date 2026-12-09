@@ -80,7 +80,7 @@ export default function Say() {
     const today = await db.checkins.get(dayKey());
     const focus = await db.focus.where("at").aboveOrEqual(startOfToday()).toArray();
     const previous = await db.checkins.where("date").below(dayKey()).reverse().limit(3).toArray();
-    const personal = personalContext(await db.checkins.toArray(), await db.goals.toArray(), await db.habits.toArray(), dayKey(), (s) => anonymize(s, app.profile?.name));
+    const personal = personalContext(await db.checkins.toArray(), await db.goals.toArray(), await db.habits.toArray(), dayKey(), (s) => anonymize(s, app.profile?.name), app.profile, app.days);
     const exam = (await db.meta.get("exam"))?.value;
     const rated = [...(await db.notes.orderBy("at").toArray()), ...local];
     const missedReplies = rated

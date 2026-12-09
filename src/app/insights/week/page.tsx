@@ -9,7 +9,8 @@ import { useAppData } from "@/lib/hooks";
 import { db, setMeta, useLive } from "@/lib/db";
 import { anonymize } from "@/lib/ai";
 import { hoursText, weekSummary } from "@/lib/week";
-import { dayKey, lastDays, shortDate } from "@/lib/dates";
+import { dayKey, lastDays, shortDate, WEEKDAYS } from "@/lib/dates";
+import { facts } from "@/lib/situation";
 
 export default function Week() {
   const app = useAppData();
@@ -29,7 +30,7 @@ export default function Week() {
   const writeWeek = async () => {
     setState("busy");
     const sleep = w.sleepAvg != null ? hoursText(Math.round(w.sleepAvg * 6) / 6) : undefined;
-    const r = await weekNarrative({ dniSOtmetkoy: w.count, spalVSrednem: sleep, tihihZahodov: w.focusCount || undefined, tihihMinut: w.focusMinutes || undefined, luchshiyDen: w.bestDay ?? undefined, tipNedeli: `${w.type.name}: ${w.type.text}`, otkrytie: disc ? `${disc.text} (${disc.days} дн.)` : undefined, svyazi: app.discoveries().slice(0, 3).map((d) => `${d.text} (${d.days} дн.)`), cel: goals.filter((g) => !g.done).map((g) => anonymize(g.wish, app.profile?.name)).at(-1), proshloePismo: previous?.text });
+    const r = await weekNarrative({ dniSOtmetkoy: w.count, spalVSrednem: sleep, tihihZahodov: w.focusCount || undefined, tihihMinut: w.focusMinutes || undefined, luchshiyDen: w.bestDay ?? undefined, tipNedeli: `${w.type.name}: ${w.type.text}`, otkrytie: disc ? `${disc.text} (${disc.days} дн.)` : undefined, svyazi: app.discoveries().slice(0, 3).map((d) => `${d.text} (${d.days} дн.)`), cel: goals.filter((g) => !g.done).map((g) => anonymize(g.wish, app.profile?.name)).at(-1), proshloePismo: previous?.text, poDnyam: app.checkins.filter((c) => w.keys.includes(c.date)).map((c) => ({ den: WEEKDAYS[new Date(c.date + "T12:00").getDay()], ...facts(c) })) });
     setState(r ?? "none");
     if (r && app.consent) await setMeta("letter", { date: dayKey(), ...r });
   };

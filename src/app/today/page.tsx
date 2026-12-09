@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Circle, Lightbulb, Mic, Play } from "lucide-react";
-import { Card, DrawCheck, Orb, Screen } from "@/components/ui";
+import { Card, DrawCheck, Foku, Screen } from "@/components/ui";
 import { db, useLive, write } from "@/lib/db";
 import { tipOfDay } from "@/lib/library";
 import { getActiveFocus } from "@/lib/focus";
@@ -40,9 +40,9 @@ export default function Today() {
       <div className="flex items-center justify-between gap-2">
         <div>
           <p className="kicker">{longDate(today)}</p>
-          <h1 className="title mt-0.5">Привет!</h1>
+          <h1 className="title mt-0.5">{greeting(today, app.profile?.name)}</h1>
         </div>
-        <Link href="/growth/" className="chip t2 min-h-11">
+        <Link href="/growth/" className="chip t2 min-h-11 shrink-0 whitespace-nowrap">
           {stageFor(app.days).label} · {app.days} дн.
         </Link>
       </div>
@@ -117,7 +117,7 @@ export default function Today() {
       )}
 
       <Link href="/say/" className="card flex items-center gap-2.5" style={{ borderRadius: 999, padding: "8px 8px 8px 10px", color: "var(--muted-2)" }}>
-        <Orb size={34} />
+        <Foku size={34} />
         <span className="flex-1 text-[14px] font-semibold">Скажи, что на уме…</span>
         <span className="chip on" style={{ padding: "8px 10px" }} aria-hidden>
           <Mic size={18} strokeWidth={2.2} />
@@ -219,4 +219,10 @@ export default function Today() {
       )}
     </Screen>
   );
+}
+
+function greeting(now: Date, name?: string) {
+  const h = now.getHours();
+  const hello = h < 5 ? "Доброй ночи" : h < 12 ? "Доброе утро" : h < 18 ? "Добрый день" : "Добрый вечер";
+  return name ? `${hello}, ${name}` : hello;
 }

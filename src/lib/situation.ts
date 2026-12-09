@@ -1,11 +1,14 @@
 import { findDiscoveries } from "./discoveries";
-import type { Checkin, FocusSession, Goal, Habit, Note } from "./types";
+import { NEED_LABEL } from "./plans";
+import { sphereLabel, weakSpheres } from "./spheres";
+import type { NeedId } from "./needs";
+import type { Checkin, FocusSession, Goal, Habit, Note, Profile } from "./types";
 
 const REL = { "-1": "ниже обычного", "0": "как обычно", "1": "выше обычного" } as const;
 const BEDTIME = ["до 23", "23–00", "00–02", "после 2"] as const;
 
 /** One check-in in plain words; empty fields are left out. */
-function facts(c: Checkin) {
+export function facts(c: Checkin) {
   const out: Record<string, string | number | boolean | string[]> = {};
   if (c.sleepHours != null) out["сон, часов"] = c.sleepHours;
   if (c.bedtime != null) out["лёг"] = BEDTIME[c.bedtime];
@@ -40,14 +43,28 @@ export function daySituation(now: Date, checkin: Checkin | undefined, focus: Foc
 
 /** What the app already knows about this person: patterns computed by code, the current goal, habits.
  *  `clean` strips the name from the person's own words before they leave the device. */
-export function personalContext(history: Checkin[], goals: Goal[], habits: Habit[], today: string, clean: (s: string) => string) {
+export function personalContext(history: Checkin[], goals: Goal[], habits: Habit[], today: string, clean: (s: string) => string, profile?: Profile, daysUsing = 0) {
   const goal = goals.filter((g) => !g.done).at(-1);
   return {
+    daysWithApp: daysUsing,
+    ...(profile ? { aboutMe: aboutMe(profile, clean) } : {}),
     patterns: findDiscoveries(history)
       .sort((a, b) => Math.abs(b.rho) - Math.abs(a.rho))
       .slice(0, 4)
       .map((d) => `${d.text} (по ${d.days} дням, связь, не причина)`),
     ...(goal ? { goal: { wish: clean(goal.wish), obstacle: clean(goal.obstacle), plan: clean(goal.plan) } } : {}),
     habits: habits.filter((h) => !h.archived).map((h) => ({ title: clean(h.title), doneToday: h.log.includes(today) })),
+  };
+}
+
+/** What the person told the app when getting started. The first days have no check-in patterns yet, so this is all there is. */
+export function aboutMe(p: Profile, clean: (s: string) => string) {
+  const weak = weakSpheres(p.wheel).map((id) => `${sphereLabel(id)} ${p.wheel[id]}/10`);
+  return {
+    ...(p.status ? { status: p.status } : {}),
+    ...(p.story ? { inTheirWords: clean(p.story).slice(0, 400) } : {}),
+    ...(p.goals.length ? { wants: p.goals.map((g) => clean(g)).slice(0, 3) } : {}),
+    ...(weak.length ? { weakestAreasByOwnRating: weak } : {}),
+    ...(p.need && p.need in NEED_LABEL ? { mainNeed: NEED_LABEL[p.need as NeedId] } : {}),
   };
 }
