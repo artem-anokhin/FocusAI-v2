@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { Button, Foku, Screen } from "@/components/ui";
 import { useOnboarding } from "@/lib/onboarding";
 
@@ -8,10 +7,7 @@ export default function Welcome() {
   return (
     <Screen>
       <div className="flex items-center justify-between">
-        <span className="kicker">1 из 8</span>
-        <Link href="/onboarding/question/" className="kicker -my-3 flex min-h-11 items-center">
-          Пропустить
-        </Link>
+        <span className="kicker">FocusAI</span>
       </div>
       <div className="flex flex-1 flex-col items-center justify-center gap-[18px] text-center">
         <div className="relative h-[220px] w-[220px]">
@@ -29,10 +25,11 @@ export default function Welcome() {
         </label>
         <input id="sprout" className="field font-bold" style={{ fontSize: 16, border: 0, background: "var(--input-bg)", borderRadius: 14 }} placeholder="Фоку" value={draft.plantName} onChange={(e) => update({ plantName: e.target.value })} />
       </div>
-      <Button href="/onboarding/intro/">Дальше</Button>
-      <Button ghost small href="/me/tests/?run=stroop">
-        Разминка «Цвет и слово» · 1 мин
+      <Button href="/onboarding/question/">Быстрый старт · 1 минута</Button>
+      <Button ghost href="/onboarding/intro/">
+        Рассказать о себе подробнее · 5 минут
       </Button>
+      <p className="note">Подробный путь делает подсказки точнее с первого дня. Рассказать больше можно и потом, в «Скажи».</p>
     </Screen>
   );
 }

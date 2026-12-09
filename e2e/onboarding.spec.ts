@@ -4,7 +4,7 @@ test("nothing is stored until consent, then onboarding lands on Today", async ({
   await page.goto("/");
   await expect(page).toHaveURL(/onboarding\/welcome/);
   await page.getByLabel("Как назовём росток?").fill("Фоку");
-  await page.getByRole("link", { name: "Дальше" }).click();
+  await page.getByRole("link", { name: /Рассказать о себе подробнее/ }).click();
   await page.getByLabel("Твой рассказ").fill("Меня зовут Артём, учусь на втором курсе. Сплю часов 5–6. Хочу ходить в зал, но руки не доходят.");
   await page.getByRole("button", { name: "Готово" }).click();
   await expect(page.getByRole("heading", { name: "Я понял так" })).toBeVisible();
