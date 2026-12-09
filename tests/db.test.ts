@@ -29,5 +29,5 @@ test("old or broken records are read in the current shape", async () => {
   await db.meta.put({ key: "settings", value: { theme: "zzz" } } as never);
   expect(await db.checkins.get("2026-01-01")).toEqual({ date: "2026-01-01", tags: ["x"], sleepHours: 7, savedAt: 0 });
   expect((await db.goals.get(77))?.steps).toEqual([]);
-  expect((await getMeta("settings"))?.theme).toBe("d");
+  expect((await getMeta("settings"))?.theme).toBe("a");
 });

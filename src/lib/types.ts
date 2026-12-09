@@ -55,7 +55,7 @@ export type Profile = {
 export type StartMap = { wheel: Wheel; who5?: number; pss4?: number; readiness?: number; at: number };
 export type Consent = { at: number; version: number; ai: boolean };
 export type Settings = { theme: ThemeId; mode: Mode; plant: string; background: string; showAll: boolean; psychologist?: string };
-export const DEFAULT_SETTINGS: Settings = { theme: "d", mode: "system", plant: "sprout", background: "sky", showAll: false };
+export const DEFAULT_SETTINGS: Settings = { theme: "a", mode: "system", plant: "sprout", background: "sky", showAll: false };
 
 /** «Режим сессии»: one upcoming exam and the plan steps already done (by date). */
 export type Exam = { subject: string; date: string; createdOn: string; done: string[] };

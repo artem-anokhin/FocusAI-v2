@@ -9,7 +9,7 @@ export async function seedDemo(days = 23) {
   await db.delete();
   await db.open();
   await giveConsent({ version: 1, ai: true });
-  await saveSettings({ theme: "d", mode: "system" });
+  await saveSettings({ theme: "a", mode: "system" });
   const wheel = { sleep: 4, food: 6, caffeine: 5, state: 5, activity: 3, study: 7, rest: 3 };
   const now = Date.now();
   await db.meta.put({

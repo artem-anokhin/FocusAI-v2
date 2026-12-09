@@ -6,8 +6,8 @@ import { db, hasConsent, saveSettings, useLive } from "@/lib/db";
 import { BACKGROUNDS, PLANTS } from "@/lib/unlocks";
 
 const PREVIEW: Record<ThemeId, { name: string; bg: string; bar: string; border?: string; radius: number }> = {
-  d: { name: "Голубой", bg: "linear-gradient(180deg, #9DBDF5 0%, #CDEFE0 50%, #F3F6FA 100%)", bar: "#2F6FE0", radius: 6 },
   a: { name: "Мягкая", bg: "linear-gradient(170deg, #ECE6FF, #FBEAF2 50%, #FFF1E6)", bar: "#1A1531", radius: 9 },
+  d: { name: "Голубой", bg: "linear-gradient(180deg, #9DBDF5 0%, #CDEFE0 50%, #F3F6FA 100%)", bar: "#2F6FE0", radius: 6 },
   b: { name: "Мультяшная", bg: "#FFF3D6", bar: "#FF5FA2", border: "2px solid #111", radius: 6 },
   c: { name: "Сад и небо", bg: "linear-gradient(180deg, #CFE8FA, #F4F7EC 60%, #EFE6D2)", bar: "#2F6B3F", radius: 6 },
 };
