@@ -62,7 +62,13 @@ export default function Privacy() {
           </ul>
         </Card>
       ))}
-      <p className="note">Вопросы о приватности: TODO — контакт команды.</p>
+      <p className="note">
+        Вопросы о приватности можно задать команде через{" "}
+        <a className="underline" href="https://github.com/artem-anokhin/FocusAI-v2/issues" target="_blank" rel="noopener noreferrer">
+          страницу проекта на GitHub
+        </a>
+        .
+      </p>
     </Screen>
   );
 }
