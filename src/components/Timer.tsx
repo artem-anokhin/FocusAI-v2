@@ -16,7 +16,7 @@ export function useCountdown(totalSec: number, running: boolean) {
       setLeft(l);
     }, 250);
     return () => clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the interval restarts only when running changes
   }, [running]);
   return [left, setLeft] as const;
 }

@@ -152,7 +152,7 @@ export function useLive<T>(query: () => Promise<T>, deps: unknown[] = []): T | u
       },
     });
     return () => sub.unsubscribe();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller passes the query dependencies
   }, deps);
   return value;
 }

@@ -24,7 +24,7 @@ export default function InsightItem() {
     return () => {
       alive = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ask the AI once per discovery id
   }, [d?.id]);
 
   if (!app.ready) return <Screen>{null}</Screen>;

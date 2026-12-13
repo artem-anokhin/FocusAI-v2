@@ -55,7 +55,7 @@ export function useDemoDraft(fill: () => Partial<Draft>) {
   const { draft, update } = useOnboarding();
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has("demo") && !draft.story) update(fill());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fill the demo draft once on mount
   }, []);
 }
 
