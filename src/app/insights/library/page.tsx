@@ -68,7 +68,7 @@ export default function Library() {
 
   const list = searchCards(q).filter((c) => !topic || c.topic === topic);
   return (
-    <Screen tab="insights" gap={16}>
+    <Screen tab="insights" gap={16} wide>
       <h1 className="title">Инструкция</h1>
       <InsightsTabs active="library" />
       <label className="card flex items-center gap-2" style={{ borderRadius: 999, padding: "4px 16px" }}>
@@ -86,18 +86,20 @@ export default function Library() {
           </Chip>
         ))}
       </div>
-      {list.map((c) => (
-        <Link key={c.id} href={`/insights/library/?card=${c.id}`} className="card" onClick={() => setOpen(c.id)}>
-          <div className="flex items-center justify-between">
-            <span className={`chip t${TINT[c.topic]}`} style={{ padding: "4px 10px", fontSize: 11 }}>
-              {SHORT[c.topic]}
-            </span>
-            <span className="kicker text-[11px]">{minutes(c.body)} мин</span>
-          </div>
-          <h2 className="mt-2">{c.title}</h2>
-          <p>{c.summary}</p>
-        </Link>
-      ))}
+      <section aria-label="Статьи базы знаний" className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        {list.map((c) => (
+          <Link key={c.id} href={`/insights/library/?card=${c.id}`} className="card motion-safe:transition-shadow hover:shadow-lg focus-visible:shadow-lg" onClick={() => setOpen(c.id)}>
+            <div className="flex items-center justify-between">
+              <span className={`chip t${TINT[c.topic]}`} style={{ padding: "4px 10px", fontSize: 11 }}>
+                {SHORT[c.topic]}
+              </span>
+              <span className="kicker text-[11px]">{minutes(c.body)} мин</span>
+            </div>
+            <h2 className="mt-2">{c.title}</h2>
+            <p>{c.summary}</p>
+          </Link>
+        ))}
+      </section>
       {list.length === 0 && <p className="note">Ничего не нашлось. Попробуй другое слово.</p>}
     </Screen>
   );

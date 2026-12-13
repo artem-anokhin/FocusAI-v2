@@ -6,7 +6,7 @@ type Props = { back?: string; close?: boolean; title?: ReactNode; right?: ReactN
 
 export function TopBar({ back, close, title, right, backLabel }: Props) {
   return (
-    <div className="flex items-center justify-between gap-2">
+    <header className="flex items-center justify-between gap-2">
       {back ? (
         <Link href={back} className="ib" aria-label={backLabel ?? (close ? "Закрыть" : "Назад")}>
           {close ? <X size={20} aria-hidden /> : <ChevronLeft size={22} aria-hidden />}
@@ -16,7 +16,7 @@ export function TopBar({ back, close, title, right, backLabel }: Props) {
       )}
       {typeof title === "string" ? <h1 className="m-0 text-[17px] font-bold text-head">{title}</h1> : title}
       {right ?? <span className="w-11" />}
-    </div>
+    </header>
   );
 }
 

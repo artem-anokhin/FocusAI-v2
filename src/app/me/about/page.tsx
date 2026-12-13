@@ -37,6 +37,11 @@ export default function About() {
         ))}
         <p className="mt-2">Проект студенческой программы AI-Sana, Казахстан.</p>
       </Card>
+      <footer className="note text-center">
+        <a className="underline" href="https://github.com/artem-anokhin/FocusAI-v2" target="_blank" rel="noopener noreferrer">
+          Исходный код на GitHub
+        </a>
+      </footer>
     </Screen>
   );
 }
