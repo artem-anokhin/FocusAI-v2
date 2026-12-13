@@ -34,10 +34,12 @@ export default function Say() {
   const speech = useSpeech((t) => setText((x) => `${x}${x ? " " : ""}${t}`));
   const notes = [...(saved ?? []), ...local];
   const crisis = notes.some((n) => n.crisis);
+  const replies = notes.filter((n) => n.reply).length;
 
+  // Keep the newest message, the typing dots and a freshly arrived reply above the input.
   useEffect(() => {
     end.current?.scrollIntoView?.({ block: "end" });
-  }, [notes.length, draft]);
+  }, [notes.length, replies, pending.length, draft]);
 
   useEffect(() => {
     const texts = notes.filter((n) => !n.crisis).map((n) => n.text);
@@ -62,7 +64,7 @@ export default function Say() {
       alive = false;
       clearTimeout(t);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the draft is rebuilt only when the notes change
   }, [notes.length, draftDone]);
 
   const send = async () => {
